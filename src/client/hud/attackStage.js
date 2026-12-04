@@ -18,6 +18,11 @@ import { clamp, num } from './theme.js';
 
 const ALIAS = {
   attack: 'forward',
+  attack_forward: 'forward',
+  attack_up: 'up',
+  attack_down: 'down',
+  special_charge: 'special',
+  special_release: 'special',
   neutral: 'forward',
   f: 'forward',
   fwd: 'forward',
@@ -31,10 +36,16 @@ const ALIAS = {
 /** Pick the move a slot is currently performing, or null. */
 export function resolveMove(fighter, slot) {
   if (!fighter || !slot) return null;
-  const action = slot.action;
-  if (typeof action !== 'string' || action === '' || action === 'idle' || action === 'none') return null;
   const moves = fighter.moves;
   if (!moves) return null;
+  const usable = (m) => m && (m.startup != null || m.recovery != null || Array.isArray(m.hitboxes));
+
+  // The simulation names the move in `slot.move` and the action in `slot.action`
+  // (`attack_forward`, `special_charge`, `item_fire`, …), so `slot.move` wins.
+  if (typeof slot.move === 'string' && usable(moves[slot.move])) return moves[slot.move];
+
+  const action = slot.action;
+  if (typeof action !== 'string' || action === '' || action === 'idle' || action === 'none') return null;
   const itemMoves = fighter.itemMoves || moves.itemMoves || null;
   const candidates = [];
   if (slot.heldItem) {
@@ -47,7 +58,7 @@ export function resolveMove(fighter, slot) {
   const alias = ALIAS[action];
   if (alias) candidates.push(moves[alias]);
   for (const m of candidates) {
-    if (m && (m.startup != null || m.recovery != null || Array.isArray(m.hitboxes))) return m;
+    if (usable(m)) return m;
   }
   return null;
 }
@@ -129,9 +140,10 @@ export function hitboxRect(slot, hb) {
 }
 
 /**
- * World rect of a fighter's hurtbox.
- * `body: { w, h, cx, cy }` is the volume centred at (x + cx, y + cy) that the
- * simulation tests; `body: { x, y, w, h }` (min corner) is also accepted.
+ * World rect of a fighter's hurtbox — the volume the simulation tests.
+ * Data shape: `body: { w, h, cx, cy, minY }`, i.e. a rect
+ * `[x - w/2, y + minY, w, h]` whose centre is `(x + cx, y + cy)`.
+ * `body: { x, y, w, h }` (min corner) is also accepted.
  */
 export function hurtboxRect(fighter, slot) {
   const body = (fighter && fighter.body) || {};
@@ -139,6 +151,10 @@ export function hurtboxRect(fighter, slot) {
   const h = num(body.h, 76);
   const fx = num(slot.x);
   const fy = num(slot.y);
+  if (body.minY != null) {
+    const bottom = fy + num(body.minY, 0);
+    return { left: fx - w / 2, bottom, right: fx + w / 2, top: bottom + h };
+  }
   if (body.cx != null || body.cy != null) {
     const cx = fx + num(body.cx, 0);
     const cy = fy + num(body.cy, h / 2);
@@ -147,6 +163,39 @@ export function hurtboxRect(fighter, slot) {
   const ox = num(body.x, -w / 2);
   const oy = num(body.y, 0);
   return { left: fx + ox, bottom: fy + oy, right: fx + ox + w, top: fy + oy + h };
+}
+
+/** Centre of the hurtbox — the point a melee hitbox must contain. */
+export function hurtboxCentre(fighter, slot) {
+  const r = hurtboxRect(fighter, slot);
+  return { x: (r.left + r.right) / 2, y: (r.bottom + r.top) / 2 };
+}
+
+/**
+ * The box a projectile is tested against (`bodyVsProjectile`): the projectile
+ * hits when its centre is within `r + w/2` horizontally and `r + h/2`
+ * vertically of this box's centre.
+ */
+export function projectileBodyRect(fighter, slot) {
+  const box = (fighter && fighter.bodyVsProjectile) || (fighter && fighter.body) || {};
+  const w = num(box.w, 32);
+  const h = num(box.h, 52);
+  const cx = num(slot.x) + num(box.cx, 0);
+  const cy = num(slot.y) + num(box.cy, num(box.minY, 0) + h / 2);
+  return { left: cx - w / 2, bottom: cy - h / 2, right: cx + w / 2, top: cy + h / 2 };
+}
+
+/**
+ * Reach rectangle of a projectile of radius `r` against a body box of `w` x `h`:
+ * the target is hit when the box's centre lies inside this rect.
+ */
+export function projectileReach(x, y, r, bodyW, bodyH) {
+  return {
+    left: x - r - bodyW / 2,
+    right: x + r + bodyW / 2,
+    bottom: y - r - bodyH / 2,
+    top: y + r + bodyH / 2,
+  };
 }
 
 /** Height of the drawn silhouette above the feet, for marker anchoring. */

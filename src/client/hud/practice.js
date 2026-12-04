@@ -16,7 +16,10 @@ import {
   artHeight,
   blastRect,
   hitboxRect,
+  hurtboxCentre,
   hurtboxRect,
+  projectileBodyRect,
+  projectileReach,
   resolveMove,
   stageOf,
 } from './attackStage.js';
@@ -122,18 +125,21 @@ export function drawBoxes(ctx, env) {
   const { rect, vw, vh, view, fighters } = env;
   const slots = (view && view.slots) || [];
   const hatch = hatchPattern(ctx, 'rgba(255,255,255,0.45)');
+  const anyProjectile = ((view && view.projectiles) || []).length > 0;
   for (const slot of slots) {
     if (!slot || slot.eliminated) continue;
     const fighter = fighters[slot.fighterId] || null;
     const pos = worldToScreen(rect, slot.x, slot.y, vw, vh);
     if (pos.sx < -200 || pos.sx > vw + 200 || pos.sy < -200 || pos.sy > vh + 200) continue;
+    const invuln = slot.invuln != null ? !!slot.invuln : num(slot.invulnTicks, 0) > 0;
 
     // Hurtbox — solid, or dotted while invulnerable.
     if (fighter) {
-      const r = screenRect(rect, hurtboxRect(fighter, slot), vw, vh);
+      const world = hurtboxRect(fighter, slot);
+      const r = screenRect(rect, world, vw, vh);
       ctx.save();
       ctx.lineWidth = 2;
-      if (slot.invuln) {
+      if (invuln) {
         ctx.setLineDash([3, 4]);
         ctx.strokeStyle = UI.info;
       } else {
@@ -141,7 +147,31 @@ export function drawBoxes(ctx, env) {
       }
       ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.restore();
-      label(ctx, slot.invuln ? 'INV' : 'HURT', r.x, r.y - 12, slot.invuln ? UI.info : UI.ok);
+      label(ctx, invuln ? 'INV' : 'HURT', r.x, r.y - 12, invuln ? UI.info : UI.ok);
+
+      // The point the hit test actually uses: a melee hitbox must contain this
+      // centre, so a box that merely overlaps the hurtbox edge is not a hit.
+      const c = worldToScreen(rect, hurtboxCentre(fighter, slot).x, hurtboxCentre(fighter, slot).y, vw, vh);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(c.sx, c.sy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = UI.outline;
+      ctx.stroke();
+      ctx.restore();
+
+      // The box a projectile is tested against, drawn only while one is flying.
+      if (anyProjectile) {
+        const pr = screenRect(rect, projectileBodyRect(fighter, slot), vw, vh);
+        ctx.save();
+        ctx.setLineDash([5, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = UI.info;
+        ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
+        ctx.restore();
+      }
     }
 
     // Hitboxes — filled + hatched, only while their tick window is open.
@@ -177,6 +207,8 @@ export function drawAttackStages(ctx, env) {
     if (!move) continue;
     const info = stageOf(move, slot.actionTick, slot.actionTotal);
     if (!info) continue;
+    // The simulation's own stage label wins when it disagrees with the tick maths.
+    const stageName = typeof slot.actionStage === 'string' && slot.actionStage ? slot.actionStage : info.stage;
     const pos = worldToScreen(rect, slot.x, slot.y, vw, vh);
     const head = worldToScreen(rect, slot.x, slot.y + artHeight(fighter) + 44, vw, vh);
     const barW = Math.min(150, Math.max(72, info.total * 5));
@@ -196,7 +228,7 @@ export function drawAttackStages(ctx, env) {
     for (const seg of segs) {
       if (seg.n <= 0) continue;
       const w = (seg.n / info.total) * barW;
-      const on = info.stage === seg.key;
+      const on = stageName === seg.key;
       ctx.fillStyle = on ? seg.color : 'rgba(255,255,255,0.10)';
       ctx.fillRect(cx, y, w - 1, barH);
       ctx.lineWidth = 1;
@@ -215,7 +247,7 @@ export function drawAttackStages(ctx, env) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(Math.round(cur) - 1, y - 4, 2, barH + 8);
     ctx.restore();
-    drawText(ctx, `${info.stage.toUpperCase()} ${info.t + 1}/${info.total}`, x + barW + 6, y + barH - 1, {
+    drawText(ctx, `${stageName.toUpperCase()} ${info.t + 1}/${info.total}`, x + barW + 6, y + barH - 1, {
       size: 10, weight: 800, color: UI.ink, strokeWidth: 3,
     });
   }
@@ -226,12 +258,25 @@ export function drawProjectiles(ctx, env) {
   const { rect, vw, vh, view, fighters, items } = env;
   const slots = (view && view.slots) || [];
   const ppu = pixelsPerUnit(rect, vw, vh);
+  // The projectile test uses the target's `bodyVsProjectile`; every fighter
+  // currently shares one box, so one reach rect per projectile is exact. If the
+  // roster ever diverges, fall back to the widest box.
+  let bodyW = 0;
+  let bodyH = 0;
+  for (const f of Object.values(fighters)) {
+    const b = (f && f.bodyVsProjectile) || null;
+    if (!b) continue;
+    bodyW = Math.max(bodyW, num(b.w, 32));
+    bodyH = Math.max(bodyH, num(b.h, 52));
+  }
+  if (!bodyW) bodyW = 32;
+  if (!bodyH) bodyH = 52;
   for (const p of (view && view.projectiles) || []) {
     if (!p) continue;
     const owner = slots.find((s) => s && s.slot === p.owner) || null;
     const fighter = owner ? fighters[owner.fighterId] : null;
     const item = p.kind && items ? items[p.kind] : null;
-    const r = num(p.size ?? p.r, num(item && item.projectile && item.projectile.size, num(fighter && fighter.projectile && fighter.projectile.size, 6)));
+    const r = num(p.r ?? p.size, num(item && item.projectile && item.projectile.size, num(fighter && fighter.projectile && fighter.projectile.size, 6)));
     const c = worldToScreen(rect, num(p.x), num(p.y), vw, vh);
     ctx.save();
     ctx.beginPath();
@@ -242,10 +287,20 @@ export function drawProjectiles(ctx, env) {
     ctx.strokeStyle = UI.danger;
     ctx.stroke();
     ctx.restore();
+    // Reach: a target is hit when its projectile-body centre lies inside this rect.
+    const reach = screenRect(rect, projectileReach(num(p.x), num(p.y), r, bodyW, bodyH), vw, vh);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = UI.danger;
+    ctx.strokeRect(reach.x, reach.y, reach.w, reach.h);
+    ctx.restore();
     label(ctx, 'PROJ', c.sx + 4, c.sy - 16, UI.danger);
   }
   for (const it of (view && view.items) || []) {
     if (!it || it.kind !== 'bomb') continue;
+    // Only a live fuse can detonate, so only then is the blast radius meaningful.
+    if (it.state !== 'fuse' && it.fuseTicks == null) continue;
     const radius = num(items && items.bomb && items.bomb.blastRadius, 95);
     const c = worldToScreen(rect, num(it.x), num(it.y), vw, vh);
     ctx.save();
@@ -331,6 +386,9 @@ export function drawInputHistory(ctx, env, history, anchor) {
 
 export function practiceLegend(ctx, x, y) {
   drawText(ctx, 'S startup · A active · R recovery · solid = hurtbox · hatched = hitbox · dashed = blast', x, y, {
+    size: 10, weight: 700, color: UI.dim, strokeWidth: 3,
+  });
+  drawText(ctx, 'a hit lands when the target hurtbox centre (dot) is inside the hitbox / reach rect', x, y + 13, {
     size: 10, weight: 700, color: UI.dim, strokeWidth: 3,
   });
 }

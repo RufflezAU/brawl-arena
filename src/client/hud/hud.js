@@ -23,17 +23,31 @@
 // elements do not read the camera at all. Marker and text sizes are in pixels,
 // so they stay legible at the minimum camera scale.
 //
-// Additive API beyond the contract (all optional for `shell`):
-//   handle(event, view)      feed sim events for KO / stock / elimination text
+// Additive API beyond the contract's three methods (docs/CONTRACT.md lists the
+// full surface; `shell` wires all of it):
+//   handle(event, view)      feed drained sim events (`ko`, `stock_lost`,
+//                            `eliminated`, `match_end`, `countdown`,
+//                            `fight_start`)
 //   setOptions({reducedMotion, shake, flash, minimap, hudScale})
 //   setStage(stageData)      stage data for the minimap and blast boundaries
-//   setData({FIGHTERS, STAGES, TUNING, ITEMS})  sim data for the practice overlay
+//   setData(FIGHTERS, ITEMS) or setData({ FIGHTERS, STAGES, ITEMS })
 //   setPractice({enabled, inputHistory, boxes, stages, blast, slots})
 //   pushInput(slot, frame)   record an InputFrame for the practice input history
 //   setConnection({state, ping, room, players, detail})
 //   showResults(data) / hideResults()
 //   setSpectator({active, watching})
 //   clear()                  drop transient state between matches
+//
+// View-model fields the HUD reads beyond the contract minimum: `slot.move` and
+// `slot.actionStage` (the simulation's move id and stage), `slot.invulnTicks`
+// as a fallback for `invuln`, `view.rules`, `view.stageId`, `view.inputs`, and
+// `projectiles[].r`. Stock lines come from `stock_lost.stocks` when present.
+//
+// One stock loss produces exactly one banner entry and one ticker line however
+// it reaches the HUD: `ko` records the cause, `stock_lost` (or `eliminated`, or
+// a view delta for a shell that forwards no events) emits the line, and all
+// three are deduplicated per slot. The banner shows the two newest entries; the
+// ticker draws six lines and collapses the rest into "+N earlier".
 
 import {
   PLAYER_COLORS,
@@ -74,7 +88,11 @@ import { artHeight, resolveMove, stageOf } from './attackStage.js';
 const BANNER_TTL = 2.6;
 const TICKER_TTL = 7;
 const MAX_BANNER = 2;
-const MAX_TICKER = 4;
+// Every stock loss is kept (one per slot at most in a burst), but only this many
+// ticker lines are drawn; the rest collapse into a "+N earlier" line so a
+// scramble stays readable without dropping information.
+const MAX_TICKER = 8;
+const TICKER_LINES = 6;
 
 function nowSec() {
   return typeof performance !== 'undefined' && performance.now ? performance.now() / 1000 : 0;
@@ -150,7 +168,8 @@ export function createHud(root, ctx = {}) {
   let lastTick = -1;
 
   const prevSlots = new Map();
-  const recentKeys = new Map();
+  const lastStockLine = new Map(); // slot -> { stocks, t } of the last announced loss
+  const pendingCause = new Map(); // slot -> { cause, t } from a `ko` awaiting `stock_lost`
   const banner = [];
   const ticker = [];
   const inputHistory = new Map();
@@ -230,33 +249,34 @@ export function createHud(root, ctx = {}) {
     while (ticker.length > MAX_TICKER) ticker.shift();
   }
 
-  /** One stock loss / KO, deduplicated so a scramble cannot spam the banner. */
-  function stockEvent(view, slotIndex, meta = {}) {
+  /**
+   * One stock loss / KO line, deduplicated per slot so that a `ko`, a
+   * `stock_lost` and an `eliminated` for the same loss — or a view delta that
+   * arrives after the events — produce exactly one banner entry and one ticker
+   * line. The remaining-stock count comes from the event when it carries one
+   * (`stock_lost.stocks`), never from state that may be a tick stale.
+   */
+  function emitStockLine(view, slotIndex, meta = {}) {
     const slot = view && view.slots && view.slots[slotIndex];
-    if (!slot) return;
+    if (!slot) return false;
     const info = slotInfo(slot, slotIndex);
-    const stocks = num(slot.stocks, 0);
-    const key = `${info.n}:${stocks}`;
-    const last = recentKeys.get(key);
-    if (last != null && time - last < 0.45) return;
-    recentKeys.set(key, time);
-    const left = stocks > 0 ? `${stocks} stock${stocks === 1 ? '' : 's'} left` : 'eliminated';
+    const count = meta.stocks != null ? Math.max(0, num(meta.stocks, 0)) : Math.max(0, num(slot.stocks, 0));
+    const prev = lastStockLine.get(info.n);
+    if (prev && (time - prev.t < 0.25 || (time - prev.t < 1.0 && prev.stocks === count))) return false;
+    lastStockLine.set(info.n, { stocks: count, t: time });
+    const left = count > 0 ? `${count} stock${count === 1 ? '' : 's'} left` : 'eliminated';
     const cause = meta.cause === 'ringout' ? 'ring-out' : meta.cause === 'health' ? 'health KO' : 'KO';
     const who = slot.isLocal ? `YOU (${info.tag})` : info.tag;
     pushBanner({
-      kind: stocks > 0 ? 'ko' : 'elim',
+      kind: count > 0 ? 'ko' : 'elim',
       slot: info,
       title: `${who} — ${cause}`,
       sub: left,
       color: info.color,
-      ttl: stocks > 0 ? BANNER_TTL : BANNER_TTL + 1.2,
+      ttl: count > 0 ? BANNER_TTL : BANNER_TTL + 1.2,
     });
-    pushTicker({
-      slot: info,
-      text: `${who} ${cause}`,
-      sub: left,
-      color: info.color,
-    });
+    pushTicker({ slot: info, text: `${who} ${cause}`, sub: left, color: info.color });
+    return true;
   }
 
   function announce(text, meta = {}) {
@@ -276,15 +296,30 @@ export function createHud(root, ctx = {}) {
     const slots = (view && view.slots) || [];
     const indexOf = (s) => slots.findIndex((x, i) => (typeof x.slot === 'number' ? x.slot : i) === s);
     switch (event.type) {
-      case 'ko':
+      case 'ko': {
+        // `ko` carries the cause and position; the line itself waits for
+        // `stock_lost`, which carries the authoritative remaining-stock count.
+        const i = indexOf(event.slot);
+        if (i >= 0) pendingCause.set(event.slot, { cause: event.cause, t: time });
+        break;
+      }
       case 'stock_lost': {
         const i = indexOf(event.slot);
-        if (i >= 0) stockEvent(view, i, { cause: event.cause });
+        if (i < 0) break;
+        const pend = pendingCause.get(event.slot);
+        pendingCause.delete(event.slot);
+        emitStockLine(view, i, {
+          cause: pend && time - pend.t < 1.0 ? pend.cause : undefined,
+          stocks: event.stocks,
+        });
         break;
       }
       case 'eliminated': {
         const i = indexOf(event.slot);
-        if (i >= 0) stockEvent(view, i, {});
+        if (i < 0) break;
+        const pend = pendingCause.get(event.slot);
+        pendingCause.delete(event.slot);
+        emitStockLine(view, i, { cause: pend && time - pend.t < 1.0 ? pend.cause : undefined });
         break;
       }
       case 'match_end':
@@ -692,14 +727,22 @@ export function createHud(root, ctx = {}) {
     }
     if (ticker.length === 0) return null;
     const r = tickerRect(vw);
-    return { x: r.x, y: r.y, w: r.w, h: ticker.length * (r.h + 3) };
+    const lines = Math.min(ticker.length, TICKER_LINES) + (ticker.length > TICKER_LINES ? 1 : 0);
+    return { x: r.x, y: r.y, w: r.w, h: lines * (r.h + 3) };
   }
 
   function drawTicker(plate) {
     if (!plate) return;
     const r = tickerRect(vw);
     let y = r.y;
-    for (let i = 0; i < ticker.length; i++) {
+    const start = Math.max(0, ticker.length - TICKER_LINES);
+    if (start > 0) {
+      drawText(g, `+${start} earlier`, r.x + 8, y + r.h / 2 + 0.5, {
+        size: 10, weight: 800, baseline: 'middle', color: UI.dim, strokeWidth: 0,
+      });
+      y += r.h + 3;
+    }
+    for (let i = start; i < ticker.length; i++) {
       const e = ticker[i];
       const age = time - e.born;
       const fade = opts.reducedMotion ? 1 : clamp((e.ttl - age) / 0.4, 0, 1);
@@ -982,9 +1025,12 @@ export function createHud(root, ctx = {}) {
       const key = typeof slot.slot === 'number' ? slot.slot : i;
       const stocks = num(slot.stocks, 0);
       const prev = prevSlots.get(key);
-      if (prev) {
-        if (stocks < prev.stocks) stockEvent(view, i, {});
-        else if (slot.eliminated && !prev.eliminated) stockEvent(view, i, {});
+      if (prev && stocks < prev.stocks) {
+        // A view delta is the fallback path for a shell that does not forward
+        // events; `emitStockLine` dedupes it against any line the events made.
+        const pend = pendingCause.get(key);
+        pendingCause.delete(key);
+        emitStockLine(view, i, { cause: pend && time - pend.t < 1.0 ? pend.cause : undefined, stocks });
       }
       prevSlots.set(key, { stocks, eliminated: !!slot.eliminated });
     }
@@ -1038,7 +1084,8 @@ export function createHud(root, ctx = {}) {
     banner.length = 0;
     ticker.length = 0;
     prevSlots.clear();
-    recentKeys.clear();
+    lastStockLine.clear();
+    pendingCause.clear();
     inputHistory.clear();
     results = null;
     spectator = null;
@@ -1073,8 +1120,19 @@ export function createHud(root, ctx = {}) {
     setStage(s) {
       stage = s || null;
     },
-    setData(d) {
-      data = d || null;
+    setData(d, items) {
+      if (!d) {
+        data = null;
+        return;
+      }
+      const base = data || {};
+      if (d.FIGHTERS || d.STAGES || d.ITEMS || d.fighters || d.stages || d.items) {
+        // setData({ FIGHTERS, STAGES, ITEMS })
+        data = { ...base, ...d };
+      } else {
+        // setData(FIGHTERS, ITEMS) — the shape shell wires at boot
+        data = { ...base, FIGHTERS: d, ITEMS: items || base.ITEMS || null };
+      }
     },
     setPractice(p) {
       practice = { ...practice, ...(p || {}) };
