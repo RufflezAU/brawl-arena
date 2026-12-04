@@ -475,8 +475,10 @@ export function createHud(root, ctx = {}) {
       g.fillStyle = 'rgba(8,10,22,0.85)';
       for (let q = 1; q < 4; q++) g.fillRect(bx + (bw * q) / 4 - 0.5, by, 1, bh);
       if (low) {
-        drawText(g, 'LOW', bx + bw, by - 2, {
-          size: 9, weight: 900, align: 'right', color: UI.accent, strokeWidth: 2,
+        // LOW lives on the bar's own row, below the stock count's baseline, so
+        // it can never overprint the "xN" text (verify-client #138).
+        drawText(g, 'LOW', bx + bw, by + bh, {
+          size: 9, weight: 900, align: 'right', color: UI.accent, strokeWidth: 3,
         });
       }
       if (out && hatch) {
