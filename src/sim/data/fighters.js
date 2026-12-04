@@ -116,10 +116,14 @@ export const FIGHTERS = {
       },
       special: {
         // ref upd(): the shot leaves on the tick the special button is released, so there is
-        // no windup, no body hitbox and no recovery; `f.sc = 40` is the recharge.
+        // no windup and no body hitbox; `f.sc = 40` is the recharge. The recovery below is
+        // TUNED, not the reference's.
         startup: 0,
         active: 0,
-        recovery: 0,
+        // TUNED: the reference gives the special no recovery, so `special_release` was
+        // overwritten on the same tick and the release pose could never show. Six ticks give
+        // the release cue and the return of control something to land on.
+        recovery: 6,
         cooldown: 40,
         hitboxes: [],
         damage: 4, // ref upd(): `4 * f.T.d * (1 + p * 1.7)`
@@ -243,7 +247,10 @@ export const FIGHTERS = {
       special: {
         startup: 0,
         active: 0,
-        recovery: 0,
+        // TUNED: the reference gives the special no recovery, so `special_release` was
+        // overwritten on the same tick and the release pose could never show. Six ticks give
+        // the release cue and the return of control something to land on.
+        recovery: 6,
         cooldown: 40,
         hitboxes: [],
         damage: 5.2, // ref upd(): `4 * f.T.d`, TY.d = 1.3
@@ -363,7 +370,10 @@ export const FIGHTERS = {
       special: {
         startup: 0,
         active: 0,
-        recovery: 0,
+        // TUNED: the reference gives the special no recovery, so `special_release` was
+        // overwritten on the same tick and the release pose could never show. Six ticks give
+        // the release cue and the return of control something to land on.
+        recovery: 6,
         cooldown: 40,
         hitboxes: [],
         damage: 3.2, // ref upd(): `4 * f.T.d`, TY.d = 0.8
@@ -478,7 +488,10 @@ export const FIGHTERS = {
       special: {
         startup: 0,
         active: 0,
-        recovery: 0,
+        // TUNED: the reference gives the special no recovery, so `special_release` was
+        // overwritten on the same tick and the release pose could never show. Six ticks give
+        // the release cue and the return of control something to land on.
+        recovery: 6,
         cooldown: 40,
         hitboxes: [],
         damage: 3.6, // ref upd(): `4 * f.T.d`, TY.d = 0.9
