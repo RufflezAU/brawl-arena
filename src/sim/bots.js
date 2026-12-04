@@ -709,17 +709,15 @@ export function createBot(slot, level = 5, seed = 1) {
       return;
     }
     if (jumps <= 0) return;
-    // An air jump sets vy to doubleJumpVel, so spending it while rising faster
-    // than that would throw height away: wait for the apex.
-    if (me.vy > st.djumpVel * 0.85) return;
+    // An air jump sets vy to doubleJumpVel, so spending it while still rising
+    // throws height away: the jump is worth most at the apex, and waiting for
+    // the apex never loses the chance to use it.
+    if (me.vy > 0) return;
     const shortHeight = need > -2 && rise < need + 8;
     const tFall = timeToFallTo(me, st, best.top);
     const shortReach =
       Math.abs(tx - me.x) > airReach(nav, Math.max(0, Math.min(tFall, REACH_TICKS))) * 0.9 + Math.abs(me.vx) * 6;
-    if (shortHeight || shortReach) {
-      const patient = shortHeight ? me.vy <= st.djumpVel * 0.6 : me.vy <= 0;
-      if (patient && (me.vy <= -4 || rnd() < P.recoverSkill + 0.2)) pressJump(out);
-    }
+    if ((shortHeight || shortReach) && (me.vy <= -4 || rnd() < P.recoverSkill + 0.2)) pressJump(out);
   }
 
   // Can we still land on B from here?
@@ -751,21 +749,20 @@ export function createBot(slot, level = 5, seed = 1) {
     out.mx = Math.abs(tx - me.x) < 6 ? 0 : tx > me.x ? 1 : -1;
 
     // Spend the air jump only when the current arc will not carry us onto B,
-    // either because it is too low or because it is too short. On a gap hop the
-    // jump is worth most near the apex, where it buys the most airtime.
+    // either because it is too low or because it is too short — and only at the
+    // apex, where it buys the most height and airtime.
     const jumps = Math.max(0, num(me.jumpsLeft, 1) | 0);
-    if (jumps > 0 && me.vy <= st.djumpVel * 0.85) {
+    if (jumps > 0 && me.vy <= 0) {
       const hx = Math.abs(tx - me.x);
       const shortHeight = me.y < B.top + 2 && rise < B.top - me.y + 8;
       const tFall = timeToFallTo(me, st, B.top);
       const shortReach = hx > airReach(nav, Math.max(0, Math.min(tFall, REACH_TICKS))) * 0.9 + Math.abs(me.vx) * 6;
-      // Still crossing a gap: spend the jump near the apex for maximum airtime.
-      // Once we are over B, do not — it would only overshoot the far lip.
+      // Still crossing a gap: the jump is for distance. Once we are over B, do
+      // not spend it — that would only overshoot the far lip.
       const overB = me.x >= B.x0 - nav.foot && me.x <= B.x1 + nav.foot;
       const stillTravelling = !overB && hx > 40;
-      if (shortHeight || shortReach || stillTravelling) {
-        const patient = shortHeight || stillTravelling ? me.vy <= st.djumpVel * 0.6 : me.vy <= 0;
-        if (patient && (me.vy <= -4 || rnd() < P.recoverSkill + 0.2)) pressJump(out);
+      if ((shortHeight || shortReach || stillTravelling) && (me.vy <= -4 || rnd() < P.recoverSkill + 0.2)) {
+        pressJump(out);
       }
     }
   }
@@ -1113,7 +1110,9 @@ export function createBot(slot, level = 5, seed = 1) {
         if (inLine) {
           wantAttack = true; // held fire
           if (dcy > 30) aim = MY_UP;
-          else if (dcy < -30) aim = MY_DOWN;
+          // Aiming down while standing is a drop-through in the simulation, and
+          // with every platform one-way that can drop the bot out of the stage.
+          else if (dcy < -30 && !me.onGround) aim = MY_DOWN;
         }
       } else if (plan.kind === 'throw') {
         if (
