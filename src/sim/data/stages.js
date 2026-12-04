@@ -8,11 +8,14 @@
 // A platform rect is its min corner plus width/height, so `y` is the underside and
 // `y + h` is the walkable top surface (the reference's collision line).
 //
-// `oneWay` follows the reference's drawing code: the first entry of every stage and every
-// entry flagged `1` in the reference are drawn as thick ground bodies (`h: 120`), everything
-// else is a thin slab (`h: 14`). A ground body is solid (`oneWay: false`) only when nothing
-// in the arena sits under it and no other ledge's standing space overlaps its volume; the
-// two bodies that float over other ledges stay one-way, as the reference collides them.
+// Every platform is one-way (`oneWay: true`), exactly as the reference collides them: its
+// `ground()` only ever lands a fighter from above, so ground bodies included are passable
+// from below and can be dropped through. `h: 120` still marks the entries the reference
+// draws as thick ground bodies and `h: 14` the thin slabs, so the renderer can draw the same
+// masses with the same lips.
+// TUNED: an earlier pass made the ground bodies solid, which left a fighter under a ground
+// body unable to jump up through it and unable to reach the blast line's edge in time to
+// recover; that was reverted to the reference's all-one-way collision (coordinator decision).
 //
 // Pure data: no functions, no imports, no randomness.
 
@@ -27,7 +30,7 @@ export const STAGES = {
     size: 'compact',
     platforms: [
       // ref [230,400,500] ground body
-      { id: 'p0', x: 230, y: -520, w: 500, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 230, y: -520, w: 500, h: 120, oneWay: true, main: true },
       // ref [290,300,120]
       { id: 'p1', x: 290, y: -314, w: 120, h: 14, oneWay: true, main: false },
       // ref [550,300,120]
@@ -69,7 +72,7 @@ export const STAGES = {
     size: 'compact',
     platforms: [
       // ref [300,420,360] ground body
-      { id: 'p0', x: 300, y: -540, w: 360, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 300, y: -540, w: 360, h: 120, oneWay: true, main: true },
       // ref [130,320,120]
       { id: 'p1', x: 130, y: -334, w: 120, h: 14, oneWay: true, main: false },
       // ref [710,320,120]
@@ -117,7 +120,7 @@ export const STAGES = {
     size: 'compact',
     platforms: [
       // ref [110,410,200] ground body
-      { id: 'p0', x: 110, y: -530, w: 200, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 110, y: -530, w: 200, h: 120, oneWay: true, main: true },
       // ref [650,410,200]
       { id: 'p1', x: 650, y: -424, w: 200, h: 14, oneWay: true, main: false },
       // ref [380,330,200]
@@ -167,11 +170,11 @@ export const STAGES = {
     size: 'xl',
     platforms: [
       // ref [500,900,800,1] ground body
-      { id: 'p0', x: 500, y: -1020, w: 800, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 500, y: -1020, w: 800, h: 120, oneWay: true, main: true },
       // ref [60,760,280,1] ground body
-      { id: 'p1', x: 60, y: -880, w: 280, h: 120, oneWay: false, main: false },
+      { id: 'p1', x: 60, y: -880, w: 280, h: 120, oneWay: true, main: false },
       // ref [1460,760,280,1] ground body
-      { id: 'p2', x: 1460, y: -880, w: 280, h: 120, oneWay: false, main: false },
+      { id: 'p2', x: 1460, y: -880, w: 280, h: 120, oneWay: true, main: false },
       // ref [380,700,180]
       { id: 'p3', x: 380, y: -714, w: 180, h: 14, oneWay: true, main: false },
       // ref [1240,700,180]
@@ -229,13 +232,13 @@ export const STAGES = {
     size: 'xl',
     platforms: [
       // ref [1000,780,320,1] ground body
-      { id: 'p0', x: 1000, y: -900, w: 320, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 1000, y: -900, w: 320, h: 120, oneWay: true, main: true },
       // ref [100,760,300,1] ground body
-      { id: 'p1', x: 100, y: -880, w: 300, h: 120, oneWay: false, main: false },
+      { id: 'p1', x: 100, y: -880, w: 300, h: 120, oneWay: true, main: false },
       // ref [560,700,260,1] ground body
-      { id: 'p2', x: 560, y: -820, w: 260, h: 120, oneWay: false, main: false },
+      { id: 'p2', x: 560, y: -820, w: 260, h: 120, oneWay: true, main: false },
       // ref [1500,720,300,1] ground body
-      { id: 'p3', x: 1500, y: -840, w: 300, h: 120, oneWay: false, main: false },
+      { id: 'p3', x: 1500, y: -840, w: 300, h: 120, oneWay: true, main: false },
       // ref [420,560,140]
       { id: 'p4', x: 420, y: -574, w: 140, h: 14, oneWay: true, main: false },
       // ref [760,500,200]
@@ -291,11 +294,11 @@ export const STAGES = {
     size: 'xl',
     platforms: [
       // ref [450,1000,800,1] ground body
-      { id: 'p0', x: 450, y: -1120, w: 800, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 450, y: -1120, w: 800, h: 120, oneWay: true, main: true },
       // ref [100,880,260,1] ground body
-      { id: 'p1', x: 100, y: -1000, w: 260, h: 120, oneWay: false, main: false },
+      { id: 'p1', x: 100, y: -1000, w: 260, h: 120, oneWay: true, main: false },
       // ref [1340,880,260,1] ground body
-      { id: 'p2', x: 1340, y: -1000, w: 260, h: 120, oneWay: false, main: false },
+      { id: 'p2', x: 1340, y: -1000, w: 260, h: 120, oneWay: true, main: false },
       // ref [390,790,150]
       { id: 'p3', x: 390, y: -804, w: 150, h: 14, oneWay: true, main: false },
       // ref [775,760,150]
@@ -325,9 +328,7 @@ export const STAGES = {
       // ref [1440,360,160]
       { id: 'p16', x: 1440, y: -374, w: 160, h: 14, oneWay: true, main: false },
       // ref [700,210,300,1] ground body
-      // TUNED: this ground body floats over other ledges. The reference collides every
-      // platform as a one-way line, and a solid volume here would either bury a fighter
-      // standing on the ledge beneath it or block the only route up, so it stays one-way.
+      // this body floats over other ledges; one-way like every other platform, as the reference collides it
       { id: 'p17', x: 700, y: -330, w: 300, h: 120, oneWay: true, main: false },
       // ref [300,200,140]
       { id: 'p18', x: 300, y: -214, w: 140, h: 14, oneWay: true, main: false },
@@ -368,11 +369,11 @@ export const STAGES = {
     size: 'xl',
     platforms: [
       // ref [850,800,500,1] ground body
-      { id: 'p0', x: 850, y: -920, w: 500, h: 120, oneWay: false, main: true },
+      { id: 'p0', x: 850, y: -920, w: 500, h: 120, oneWay: true, main: true },
       // ref [150,860,500,1] ground body
-      { id: 'p1', x: 150, y: -980, w: 500, h: 120, oneWay: false, main: false },
+      { id: 'p1', x: 150, y: -980, w: 500, h: 120, oneWay: true, main: false },
       // ref [1550,860,500,1] ground body
-      { id: 'p2', x: 1550, y: -980, w: 500, h: 120, oneWay: false, main: false },
+      { id: 'p2', x: 1550, y: -980, w: 500, h: 120, oneWay: true, main: false },
       // ref [60,680,200]
       { id: 'p3', x: 60, y: -694, w: 200, h: 14, oneWay: true, main: false },
       // ref [1940,680,200]
@@ -386,9 +387,7 @@ export const STAGES = {
       // ref [250,480,200]
       { id: 'p8', x: 250, y: -494, w: 200, h: 14, oneWay: true, main: false },
       // ref [880,440,440,1] ground body
-      // TUNED: this ground body floats over other ledges. The reference collides every
-      // platform as a one-way line, and a solid volume here would either bury a fighter
-      // standing on the ledge beneath it or block the only route up, so it stays one-way.
+      // this body floats over other ledges; one-way like every other platform, as the reference collides it
       { id: 'p9', x: 880, y: -560, w: 440, h: 120, oneWay: true, main: false },
       // ref [1750,480,200]
       { id: 'p10', x: 1750, y: -494, w: 200, h: 14, oneWay: true, main: false },
