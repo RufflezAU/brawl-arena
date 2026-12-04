@@ -1,47 +1,43 @@
 # Brawl Arena Online
 
-A 2.5D platform fighter on Three.js: four fighters, seven arenas, five items, three stocks, an
-offline practice mode against three CPU opponents, and private online rooms for up to eight
-players. Gameplay runs on one fixed 60 Hz simulation shared by local play, the bots, the room
-server and client prediction.
+A 2.5D browser platform fighter built with Three.js and WebGL 2. Pick one of four fighters, battle
+across seven arenas, and win by knocking your opponents out. Practice offline against three CPU
+opponents or host a private online room for up to eight players.
 
-## Requirements
+**[Download the offline game](../../releases/latest/download/Brawl_Arena_Offline.html)** ·
+[Gameplay screenshots](#gameplay-screenshots) · [Run from source](#run-from-source) ·
+[Host a private room](#host-a-private-multiplayer-room)
 
-- Node 20.19 or newer
-- A browser with WebGL 2 (Chromium, Edge, Firefox or Safari with WebGL 2 enabled)
+![Blaze, Bruno, Zip, and Mystic trading hits above the grassy platforms of Battle Plains](tools/capture/out/03-battle-plains-normal-zoom.png)
 
-```
-npm install
-```
+## Play offline
 
-## Local practice
+1. [Download the standalone HTML](../../releases/latest/download/Brawl_Arena_Offline.html) and save it.
+2. Double-click the file to open it in a browser with WebGL 2.
+3. Pick **Quick Fight** to start on the last-used arena, or select **Play Practice** and then
+   **Next: choose stage**. **Practice stage** opens the seven-arena picker directly from the lobby.
 
-```
-npm run dev
-```
+The download includes the game, graphics, and sound in one file. It runs without an internet
+connection, account, or installation.
 
-Open <http://127.0.0.1:5173/> and press **PLAY PRACTICE · 3 CPU OPPONENTS** (or **QUICK FIGHT** to
-go straight in). Pick a fighter, set the CPU opponents, level and stocks, and press **Fight now**.
-The first fight starts about two seconds after the countdown.
+## Gameplay screenshots
 
-A production build works the same way:
+| Neon City XL | Citadel XL |
+| --- | --- |
+| [![Fighters and glowing platforms over the pink skyline of Neon City XL](tools/capture/out/04-neon-xl-widest.png)](tools/capture/out/04-neon-xl-widest.png) | [![Fighters launch each other between stone platforms against a sunset at Citadel XL](tools/capture/out/05-citadel-xl-min-zoom.png)](tools/capture/out/05-citadel-xl-min-zoom.png) |
+| **Fighter selection** | **Arena selection** |
+| [![Four fighter cards with combat stats and a live 3D preview of Blaze](tools/capture/out/02-fighter-select.png)](tools/capture/out/02-fighter-select.png) | [![Stage picker showing Battle Plains, Sky Towers, Floating Isles, Citadel XL, Neon City XL, Crystal Caves XL, and Lava Forge XL](docs/images/arena-select.png)](docs/images/arena-select.png) |
 
-```
-npm run build
-npm run preview        # http://127.0.0.1:4173/
-```
+### Fighters and arenas
 
-### Share a single offline HTML file
+**Blaze** balances speed and power, **Bruno** hits hard, **Zip** is the fastest, and **Mystic**
+pressures opponents from range. Set CPU difficulty and stocks before a practice match. Five items
+spawn during matches, and XL arenas use a tracking camera and minimap.
 
-```sh
-npm run export
-```
+- **Compact arenas** — Battle Plains, Sky Towers, Floating Isles
+- **XL arenas** — Citadel XL, Neon City XL, Crystal Caves XL, Lava Forge XL
 
-Send `dist-offline/Brawl_Arena_Offline.html`. Your friend can save it and double-click it to play
-against CPU opponents in a browser with WebGL 2. The file includes the game code, graphics and audio.
-Playing needs no internet connection or installation. Online rooms are available through the hosted game.
-
-### Controls
+## Controls
 
 | Action | Keyboard | Gamepad (Xbox layout) |
 | --- | --- | --- |
@@ -56,7 +52,21 @@ Up or Down plus Attack is a launcher or a sweep. Actions can be remapped in **Se
 also shows the active bindings. Every platform — the main floor included — is one-way: you can
 jump up through it and drop back down with Down.
 
-## Two-client online play
+## Run from source
+
+Install Node.js 20.19 or newer and use a WebGL 2 browser.
+
+```sh
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:5173/>. For a production preview, run `npm run build` and
+`npm run preview`, then open <http://127.0.0.1:4173/>.
+
+Run `npm run export` to build a shareable copy at `dist-offline/Brawl_Arena_Offline.html`.
+
+## Host a private multiplayer room
 
 Start the room server:
 
@@ -71,7 +81,7 @@ npm run build
 node server/index.js --port 8787 --static dist     # http://127.0.0.1:8787/
 ```
 
-Then, in two browser windows on that address:
+Open <http://127.0.0.1:8787/> in two browser windows to try a local multiplayer session.
 
 1. Window 1: type a name, press **Create private room**, and copy the four-letter code or the link.
 2. Window 2: paste the code into **ROOM CODE** and press **Join** (or open the link).
@@ -83,22 +93,14 @@ with **Change fighter**. Rooms hold eight players; a ninth join is refused with
 "Room … is full (8/8). Try again when someone leaves." A player who loses every stock spectates
 until the match ends, and **Rematch (ask the room)** starts the next one.
 
-> Known issue: in the room panel, **Choose stage** currently opens the practice stage picker and
-> its START FIGHT starts a local practice match instead of changing the room's stage. Until that is
-> fixed, set the stage from the page console with `__brawl.net.setStage('neon')` (any stage id:
-> `plains`, `towers`, `isles`, `citadel`, `neon`, `crystal`, `forge`) before pressing Ready.
-
 The dev server proxies the room socket for you (`/room` → `localhost:8787`), so `npm run dev` plus
 `node server/index.js` also works.
 
-## Asset sources
+## How it works
 
-Every mesh, material, animation, effect and sound is generated in code at run time — there are no
-downloaded or authored binary assets in the repository. Geometry is built from primitives and the
-stage data, materials are created in `src/client/render/materials.js`, effects are pooled quads,
-and all audio is synthesised with the Web Audio API (cues are pre-rendered into buffers before the
-first play gesture, music is sequenced live). The only third-party code is the pinned `three`
-runtime and its bundled addons.
+A fixed 60 Hz simulation drives CPU practice, server-side match state, and client prediction.
+Three.js renders the procedural stages, fighters, and effects. The Web Audio API synthesises sound
+effects and music. The Node.js room server uses WebSockets for private multiplayer.
 
 ## Tests
 
@@ -106,14 +108,13 @@ runtime and its bundled addons.
 node --test "tests/*.test.mjs"
 ```
 
-75 checks covering deterministic replay, the movement and combat rules, items, match rules,
-reference fidelity of the tuning data and the input surface. No test framework and no browser
-driver are needed.
+The tests cover deterministic replay, movement and combat rules, items, match rules, tuning data,
+and input. They run on Node.js's built-in test runner.
 
 ## Verification
 
-`docs/VERIFICATION.md` records every command used, the measured results (simulation, online play,
-captures, performance, engines and offline practice) and the remaining limitations.
+See the [verification report](docs/VERIFICATION.md) for simulation, online play, performance, and
+browser results, or the [capture notes](tools/capture/README.md) for screenshot details.
 
 ## Layout
 
