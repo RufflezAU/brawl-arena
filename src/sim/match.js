@@ -1,0 +1,1081 @@
+// The authoritative fixed-60 Hz simulation.
+//
+// One tick, in this order:
+//   1. every slot ascending (input, action state machine, movement, stage collision)
+//   2. melee hit resolution (collected first, then applied, so mirrored trades both land)
+//   3. projectiles
+//   4. items (spawn timer, falling, pickups, bombs)
+//   5. blast boundaries, then stock/KO resolution and the match result
+//
+// Pure JavaScript: no DOM, no clocks, no Math.random, no Node built-ins. The only maths used
+// is + - * / Math.sqrt / Math.floor / Math.round / Math.min / Math.max / Math.abs / Math.imul,
+// all of which IEEE-754 and ECMAScript define exactly, so the browser and Node agree bit for
+// bit. Trigonometry goes through `math.js` for the same reason.
+
+import {
+  FIGHTERS, STAGES, ITEMS, ITEM_PICKUP, ITEM_SPAWN, TUNING, TICK_HZ,
+  requireFighter, requireStage, itemUses,
+} from './defs.js';
+import { nextRandom } from './rng.js';
+import { cosDeg, sinDeg } from './math.js';
+import { NO_INPUT } from './input.js';
+
+const MAX_SLOTS = 8;
+
+// Melee pairs are collected before any of them is applied. The scratch buffers are module
+// level and reused, so a tick allocates nothing; `step` is not reentrant.
+const HIT_CAP = 256;
+const pairA = new Int32Array(HIT_CAP);
+const pairT = new Int32Array(HIT_CAP);
+const atkMove = new Array(MAX_SLOTS).fill('forward');
+const atkKind = new Array(MAX_SLOTS).fill('unarmed');
+
+// Downward speed at the moment of the landing `moveBody` just resolved, for the `land` event.
+let landImpact = 0;
+
+// The parameters of the hit currently being applied.
+const hit = {
+  attacker: -1,
+  damage: 0,
+  baseKb: 0,
+  kbScale: 0,
+  hitstun: 0,
+  hitstunMax: 0,
+  hitstop: 0,
+  hitstopBonus: 0,
+  kbMult: 1,
+  heavy: false,
+  angle: 0,
+  dirX: 0,
+  dirY: 0,
+  source: 'melee',
+  x: 0,
+  y: 0,
+};
+
+function emit(state, type, payload) {
+  state.events.push({ id: state.eventSeq++, t: state.tick, type, ...payload });
+}
+
+/**
+ * cfg: { seed:int, stageId, rules:{ stocks, startHealth }, slots:[{ fighterId, kind }] }
+ */
+export function createMatch(cfg) {
+  if (!cfg || typeof cfg !== 'object') throw new Error('createMatch: cfg is required');
+  requireStage(cfg.stageId);
+  const slotCfg = cfg.slots;
+  if (!Array.isArray(slotCfg) || slotCfg.length < 1 || slotCfg.length > MAX_SLOTS) {
+    throw new Error(`createMatch: cfg.slots must hold 1..${MAX_SLOTS} entries`);
+  }
+  const rules = {
+    stocks: cfg.rules && cfg.rules.stocks !== undefined ? cfg.rules.stocks : TUNING.stocks,
+    startHealth: cfg.rules && cfg.rules.startHealth !== undefined ? cfg.rules.startHealth : TUNING.startHealth,
+  };
+  const seed = (cfg.seed | 0) >>> 0;
+  const state = {
+    tick: 0,
+    seed,
+    rng: seed,
+    stageId: cfg.stageId,
+    rules,
+    phase: 'countdown',
+    countdown: TUNING.countdownTicks,
+    countdownShown: 0,
+    winner: null,
+    draw: false,
+    nextId: 1,
+    eventSeq: 1,
+    itemTimer: ITEM_SPAWN.initialDelay,
+    slots: [],
+    projectiles: [],
+    items: [],
+    events: [],
+  };
+  const stage = STAGES[cfg.stageId];
+  for (let i = 0; i < slotCfg.length; i++) state.slots.push(createSlot(state, stage, i, slotCfg[i]));
+  return state;
+}
+
+function createSlot(state, stage, index, cfg) {
+  const fighter = requireFighter(cfg.fighterId);
+  const spawn = stage.spawns[index % stage.spawns.length];
+  if (!spawn) throw new Error(`stage "${state.stageId}" has no spawn points`);
+  return {
+    slot: index,
+    fighterId: cfg.fighterId,
+    kind: cfg.kind === 'bot' ? 'bot' : 'human',
+    stocks: state.rules.stocks,
+    health: state.rules.startHealth,
+    eliminated: false,
+    spectator: false,
+    x: spawn.x,
+    y: spawn.y,
+    vx: 0,
+    vy: 0,
+    facing: spawn.x < (stage.blast.left + stage.blast.right) / 2 ? 1 : -1,
+    onGround: false,
+    groundId: null,
+    jumpsLeft: fighter.stats.maxJumps,
+    action: 'fall',
+    actionTick: 0,
+    actionTotal: 0,
+    actionStage: null,
+    move: null,
+    aim: 'f',
+    attackKind: null,
+    attackId: 0,
+    attackHits: [],
+    chargeTicks: 0,
+    charge01: 0,
+    invulnTicks: TUNING.matchStartInvulnTicks,
+    hitstunTicks: 0,
+    hitstopTicks: 0,
+    heldItem: null,
+    itemAmmo: 0,
+    respawnTicks: 0,
+    lastHitBy: -1,
+    dropTicks: 0,
+    lateJumpTicks: 0,
+    jumpBufferTicks: 0,
+    attackBufferTicks: 0,
+    cooldownTicks: 0,
+    specialCooldownTicks: 0,
+    koPending: null,
+    prevJump: false,
+    prevAttack: false,
+    prevSpecial: false,
+  };
+}
+
+/** Advance the match by exactly one tick. `inputs[i]` is slot i's InputFrame. */
+export function step(state, inputs) {
+  state.tick += 1;
+  if (state.phase === 'over') return;
+  const stage = STAGES[state.stageId];
+
+  if (state.phase === 'countdown') {
+    const n = Math.ceil(state.countdown / TICK_HZ);
+    if (n > 0 && n !== state.countdownShown) {
+      state.countdownShown = n;
+      emit(state, 'countdown', { n });
+    }
+    state.countdown -= 1;
+    if (state.countdown <= 0) {
+      state.countdown = 0;
+      state.phase = 'fight';
+      emit(state, 'fight_start', {});
+    }
+  }
+
+  const live = state.phase === 'fight';
+  for (let i = 0; i < state.slots.length; i++) {
+    const inp = live && inputs ? inputs[i] : NO_INPUT;
+    updateSlot(state, stage, state.slots[i], inp || NO_INPUT, live);
+  }
+  if (live) resolveMelee(state);
+  updateProjectiles(state);
+  updateItems(state, stage);
+  resolveBoundaries(state, stage);
+  resolveStocks(state, stage);
+}
+
+// ---------------------------------------------------------------------------------------
+// slots
+// ---------------------------------------------------------------------------------------
+
+function updateSlot(state, stage, s, inp, live) {
+  // Edges are read before anything can return early, so a press during hitstop or a respawn
+  // is not silently dropped, and the held state is remembered for frames that omit edges.
+  const jump = !!inp.jump;
+  const attack = !!inp.attack;
+  const special = !!inp.special;
+  const jumpPressed = inp.jumpPressed === undefined ? (jump && !s.prevJump) : !!inp.jumpPressed;
+  const attackPressed = inp.attackPressed === undefined ? (attack && !s.prevAttack) : !!inp.attackPressed;
+  const specialPressed = inp.specialPressed === undefined ? (special && !s.prevSpecial) : !!inp.specialPressed;
+  s.prevJump = jump;
+  s.prevAttack = attack;
+  s.prevSpecial = special;
+  const mx = inp.mx > 1 ? 1 : inp.mx < -1 ? -1 : inp.mx;
+  const my = inp.my > 1 ? 1 : inp.my < -1 ? -1 : inp.my;
+  const dir = mx > 0.25 ? 1 : mx < -0.25 ? -1 : 0;
+  const aimUp = my > 0.5;
+  const aimDown = my < -0.5;
+
+  if (s.eliminated) return;
+  if (s.respawnTicks > 0) {
+    s.respawnTicks -= 1;
+    if (s.respawnTicks === 0) respawn(state, stage, s);
+    return;
+  }
+  if (s.invulnTicks > 0) s.invulnTicks -= 1;
+
+  // Buffers are set on the press tick and count down on later ticks; a frozen slot keeps
+  // whatever it had, so hitstop never eats a buffered input.
+  const frozen = s.hitstopTicks > 0;
+  if (live && jumpPressed) s.jumpBufferTicks = TUNING.jumpBufferTicks;
+  else if (!frozen && s.jumpBufferTicks > 0) s.jumpBufferTicks -= 1;
+  if (live && attackPressed) s.attackBufferTicks = TUNING.attackBufferTicks;
+  else if (!frozen && s.attackBufferTicks > 0) s.attackBufferTicks -= 1;
+  if (frozen) {
+    s.hitstopTicks -= 1;
+    return;
+  }
+
+  if (s.cooldownTicks > 0) s.cooldownTicks -= 1;
+  if (s.specialCooldownTicks > 0) s.specialCooldownTicks -= 1;
+  if (s.dropTicks > 0) s.dropTicks -= 1;
+
+  const f = FIGHTERS[s.fighterId];
+  const st = f.stats;
+  const wasGround = s.onGround;
+  let jumped = false;
+
+  if (s.hitstunTicks > 0) {
+    // Launched: the action clock keeps running but there is no control.
+    s.hitstunTicks -= 1;
+    s.actionTick = s.actionTotal - s.hitstunTicks;
+    if (s.hitstunTicks === 0) endAction(s);
+    const landed = moveBody(stage, s, f, 0, false, false, 1);
+    settleGround(state, stage, s, st, landed, wasGround, jumped);
+    if (s.actionTotal === 0) setLocomotion(s, st, false);
+    return;
+  }
+
+  // ---- special: hold to charge, release to fire ----
+  let chargeScale = 1;
+  if (s.action === 'special_charge') {
+    const ch = f.moves.special.charge;
+    if (s.chargeTicks < ch.maxTicks) {
+      s.chargeTicks += 1;
+      if (s.chargeTicks === ch.readyTick) emit(state, 'charge_ready', { slot: s.slot });
+    }
+    s.actionTick = s.chargeTicks - 1;
+    s.charge01 = s.chargeTicks / ch.maxTicks;
+    chargeScale = st.chargeMoveScale;
+    if (!special) releaseSpecial(state, s, f);
+  } else if ((special || specialPressed) && !locked(s) && s.specialCooldownTicks === 0) {
+    startCharge(state, s, f);
+    chargeScale = st.chargeMoveScale;
+    if (!special) releaseSpecial(state, s, f);
+  }
+
+  // ---- jumps ----
+  if (s.jumpBufferTicks > 0) {
+    if (s.onGround) {
+      s.vy = st.jumpVel;
+      s.onGround = false;
+      s.groundId = null;
+      s.jumpsLeft -= 1;
+      s.lateJumpTicks = 0;
+      s.dropTicks = 0;
+      s.jumpBufferTicks = 0;
+      jumped = true;
+      emit(state, 'jump', { slot: s.slot });
+    } else if (s.lateJumpTicks > 0) {
+      // Inside the grace window after leaving the ground without jumping: this still counts
+      // as the first jump, so it can never become a second aerial jump.
+      s.vy = st.jumpVel;
+      s.jumpsLeft -= 1;
+      s.lateJumpTicks = 0;
+      s.jumpBufferTicks = 0;
+      jumped = true;
+      emit(state, 'jump', { slot: s.slot });
+    } else if (s.jumpsLeft > 0) {
+      s.vy = st.doubleJumpVel;
+      s.jumpsLeft -= 1;
+      s.jumpBufferTicks = 0;
+      jumped = true;
+      emit(state, 'double_jump', { slot: s.slot });
+    }
+  }
+
+  // ---- drop through a one-way ledge, or fast fall ----
+  let fastFall = false;
+  if (aimDown) {
+    if (s.onGround) {
+      const p = groundPlatform(stage, s);
+      if (p && p.oneWay) s.dropTicks = TUNING.dropThroughTicks;
+    } else if (s.vy < 0) {
+      fastFall = true;
+    }
+  }
+
+  // ---- attacks ----
+  if (s.heldItem === 'blaster') {
+    if (attack && s.cooldownTicks === 0) fireBlaster(state, s, f);
+  } else if (!locked(s) && s.attackBufferTicks > 0 && s.cooldownTicks === 0) {
+    startAttack(state, s, f, aimUp, aimDown);
+  }
+
+  const swinging = s.action === 'attack_forward' || s.action === 'attack_up' || s.action === 'attack_down';
+  const landed = moveBody(stage, s, f, dir, fastFall, swinging, chargeScale);
+  const walkedOff = settleGround(state, stage, s, st, landed, wasGround, jumped);
+
+  if (s.action !== 'special_charge') advanceAction(s);
+
+  if (s.lateJumpTicks > 0 && !walkedOff) {
+    s.lateJumpTicks -= 1;
+    // The grace window closed: the first jump is spent, one aerial jump remains.
+    if (s.lateJumpTicks === 0 && s.jumpsLeft > st.maxJumps - 1) s.jumpsLeft = st.maxJumps - 1;
+  }
+  if (s.actionTotal === 0) setLocomotion(s, st, fastFall);
+}
+
+/**
+ * Whether an action is still running. With `TUNING.attackNeedsActionEnd` a new attack waits
+ * for the current action to finish outright; without it a new action may begin on the last
+ * tick of the current one, as in the reference.
+ */
+function locked(s) {
+  if (s.actionTotal <= 0) return false;
+  return TUNING.attackNeedsActionEnd ? true : s.actionTick < s.actionTotal - 1;
+}
+
+function advanceAction(s) {
+  if (s.actionTotal <= 0) return;
+  s.actionTick += 1;
+  if (s.actionTick >= s.actionTotal) {
+    endAction(s);
+    return;
+  }
+  if (s.move !== null) {
+    const move = FIGHTERS[s.fighterId].moves[s.move];
+    s.actionStage = s.actionTick < move.startup ? 'startup'
+      : s.actionTick < move.startup + move.active ? 'active' : 'recovery';
+  }
+}
+
+function endAction(s) {
+  s.actionTotal = 0;
+  s.actionTick = 0;
+  s.actionStage = null;
+  s.move = null;
+}
+
+function setLocomotion(s, st, fastFall) {
+  if (s.onGround) s.action = Math.abs(s.vx) > st.maxRun * 0.1 ? 'run' : 'idle';
+  else if (fastFall) s.action = 'fastfall';
+  else s.action = s.vy > 0 ? 'jump' : 'fall';
+  s.actionTick = 0;
+  s.actionTotal = 0;
+  s.actionStage = null;
+  s.move = null;
+  s.attackKind = null;
+}
+
+function startCharge(state, s, f) {
+  const ch = f.moves.special.charge;
+  s.action = 'special_charge';
+  s.move = 'special';
+  s.attackKind = null;
+  s.actionStage = null;
+  s.chargeTicks = 1;
+  s.actionTick = 0;
+  s.actionTotal = ch.maxTicks;
+  s.charge01 = 1 / ch.maxTicks;
+  emit(state, 'charge_start', { slot: s.slot });
+}
+
+function releaseSpecial(state, s, f) {
+  const ch = f.moves.special.charge;
+  const base = f.projectile;
+  const scale = s.chargeTicks >= ch.scaleFromTicks ? s.chargeTicks / ch.maxTicks : 0;
+  const id = state.nextId++;
+  const x = s.x + s.facing * base.offsetX;
+  const y = s.y + base.offsetY;
+  state.projectiles.push({
+    id,
+    owner: s.slot,
+    kind: 'special',
+    x,
+    y,
+    vx: s.facing * (base.speed + scale * ch.speedBonus),
+    vy: 0,
+    life: base.life,
+    r: base.size + scale * ch.sizeBonus,
+    damage: base.damage * (1 + scale * ch.damageBonus),
+    kb: base.kb + scale * ch.kbBonus,
+    heavy: scale > 0,
+    angle: base.angle,
+    dirX: s.facing * cosDeg(base.angle) + 0,
+    dirY: sinDeg(base.angle),
+  });
+  emit(state, 'charge_release', { slot: s.slot, charge01: scale });
+  emit(state, 'projectile_spawn', { projectileId: id, owner: s.slot, kind: 'special', x, y });
+  s.chargeTicks = 0;
+  s.charge01 = 0;
+  s.action = 'special_release';
+  s.actionTick = -1;
+  // At least one tick, so a zero-recovery move cannot vanish before a pose can show it.
+  s.actionTotal = Math.max(1, f.moves.special.recovery);
+  s.actionStage = 'recovery';
+  s.attackKind = null;
+  s.specialCooldownTicks = f.moves.special.cooldown;
+}
+
+function startAttack(state, s, f, aimUp, aimDown) {
+  const aim = aimUp ? 'u' : aimDown ? 'd' : 'f';
+  const moveId = aim === 'u' ? 'up' : aim === 'd' ? 'down' : 'forward';
+  if (s.heldItem === 'bomb') {
+    throwBomb(state, s);
+    return;
+  }
+  const move = f.moves[moveId];
+  const item = s.heldItem;
+  s.aim = aim;
+  s.move = moveId;
+  s.attackId += 1;
+  s.attackHits.length = 0;
+  s.attackBufferTicks = 0;
+  s.cooldownTicks = move.cooldown;
+  if (item === 'bat' || item === 'hammer') {
+    s.attackKind = item;
+    s.cooldownTicks = ITEMS[item].cooldown;
+    useHeldItem(state, s, item);
+  } else {
+    s.attackKind = 'unarmed';
+  }
+  s.action = 'attack_' + moveId;
+  s.actionTick = -1;
+  s.actionTotal = move.startup + move.active + move.recovery;
+  s.actionStage = 'startup';
+}
+
+function fireBlaster(state, s, f) {
+  const item = ITEMS.blaster;
+  const base = item.projectile;
+  const id = state.nextId++;
+  const x = s.x + s.facing * base.offsetX;
+  const y = s.y + base.offsetY;
+  state.projectiles.push({
+    id,
+    owner: s.slot,
+    kind: 'blaster',
+    x,
+    y,
+    vx: s.facing * base.speed,
+    vy: 0,
+    life: base.life,
+    r: base.size,
+    damage: base.damage,
+    kb: base.kb,
+    heavy: false,
+    angle: base.angle,
+    dirX: s.facing * cosDeg(base.angle) + 0,
+    dirY: sinDeg(base.angle),
+  });
+  emit(state, 'projectile_spawn', { projectileId: id, owner: s.slot, kind: 'blaster', x, y });
+  s.action = 'item_fire';
+  s.actionTick = -1;
+  s.actionTotal = item.fireIntervalTicks;
+  s.actionStage = null;
+  s.move = null;
+  s.aim = 'f';
+  s.attackKind = 'blaster';
+  s.cooldownTicks = item.fireIntervalTicks;
+  useHeldItem(state, s, 'blaster');
+}
+
+function throwBomb(state, s) {
+  const b = ITEMS.bomb;
+  const id = state.nextId++;
+  state.items.push({
+    id,
+    kind: 'bomb',
+    owner: s.slot,
+    x: s.x,
+    y: s.y + b.offsetY,
+    vx: s.facing * b.throwSpeedX + s.vx * b.inheritVx,
+    vy: b.throwSpeedY,
+    state: 'fuse',
+    fuseTicks: b.fuseTicks,
+    ammo: 0,
+    age: 0,
+  });
+  emit(state, 'item_use', { slot: s.slot, kind: 'bomb' });
+  s.heldItem = null;
+  s.itemAmmo = 0;
+  emit(state, 'item_break', { slot: s.slot, kind: 'bomb', reason: 'thrown' });
+  s.action = 'item_throw';
+  s.actionTick = -1;
+  s.actionTotal = b.cooldown;
+  s.actionStage = null;
+  s.move = null;
+  s.aim = 'f';
+  s.attackKind = 'bomb';
+  s.attackId += 1;
+  s.attackHits.length = 0;
+  s.attackBufferTicks = 0;
+  s.cooldownTicks = b.cooldown;
+}
+
+function useHeldItem(state, s, kind) {
+  s.itemAmmo -= 1;
+  emit(state, 'item_use', { slot: s.slot, kind });
+  if (s.itemAmmo <= 0) {
+    s.itemAmmo = 0;
+    s.heldItem = null;
+    emit(state, 'item_break', { slot: s.slot, kind, reason: 'empty' });
+  }
+}
+
+function groundPlatform(stage, s) {
+  if (s.groundId === null) return null;
+  const ps = stage.platforms;
+  for (let i = 0; i < ps.length; i++) if (ps[i].id === s.groundId) return ps[i];
+  return null;
+}
+
+/**
+ * Integrate one tick of movement and resolve stage collision. Returns the platform the
+ * fighter landed on this tick, or null.
+ *
+ * Solid platforms (`oneWay: false`) block from below and from the sides using the fighter's
+ * `bodyVsProjectile` box anchored at the feet; one-way platforms only catch a falling
+ * fighter, and are ignored while `dropTicks` is running.
+ */
+function moveBody(stage, s, f, dir, fastFall, swingLock, chargeScale) {
+  const st = f.stats;
+  if (dir !== 0 && !swingLock) {
+    s.vx += dir * (s.onGround ? st.runAccel : st.airAccel) * chargeScale;
+    s.facing = dir;
+  }
+  s.vx *= s.onGround ? st.groundFriction : st.airFriction;
+  const maxSpeed = s.onGround ? st.maxRun : st.airMaxSpeed;
+  if (s.vx > maxSpeed) s.vx = maxSpeed;
+  else if (s.vx < -maxSpeed) s.vx = -maxSpeed;
+
+  if (fastFall && s.vy < 0) s.vy -= st.fastFallAccel;
+  s.vy -= st.gravity;
+  const maxFall = fastFall ? st.fastFallSpeed : st.maxFall;
+  if (s.vy < -maxFall) s.vy = -maxFall;
+
+  const box = f.bodyVsProjectile;
+  const halfW = box.w / 2;
+  const ps = stage.platforms;
+
+  s.x += s.vx;
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    if (p.oneWay) continue;
+    if (s.y >= p.y + p.h || s.y + box.h <= p.y) continue;
+    if (s.x + halfW <= p.x || s.x - halfW >= p.x + p.w) continue;
+    // Push out through whichever face is nearer, so a fighter that drops past a ledge edge
+    // is nudged outwards instead of being teleported across the body.
+    if (s.x + halfW - p.x < p.x + p.w - (s.x - halfW)) s.x = p.x - halfW;
+    else s.x = p.x + p.w + halfW;
+    s.vx = 0;
+  }
+
+  const py = s.y;
+  s.y += s.vy;
+  if (s.vy > 0) {
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i];
+      if (p.oneWay) continue;
+      if (s.x + halfW <= p.x || s.x - halfW >= p.x + p.w) continue;
+      if (py + box.h <= p.y && s.y + box.h > p.y) {
+        s.y = p.y - box.h;
+        s.vy = 0;
+      }
+    }
+    return null;
+  }
+
+  let best = null;
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    if (p.oneWay && s.dropTicks > 0) continue;
+    if (s.x + TUNING.footHalfWidth <= p.x || s.x - TUNING.footHalfWidth >= p.x + p.w) continue;
+    const top = p.y + p.h;
+    if (py >= top && s.y <= top && (best === null || top > best.y + best.h)) best = p;
+  }
+  if (best !== null) {
+    landImpact = -s.vy;
+    s.y = best.y + best.h;
+    s.vy = 0;
+  }
+  return best;
+}
+
+/** Apply the result of `moveBody` to the grounded state. Returns true on a walk-off. */
+function settleGround(state, stage, s, st, landed, wasGround, jumped) {
+  if (landed !== null) {
+    s.onGround = true;
+    s.groundId = landed.id;
+    if (!wasGround) {
+      s.jumpsLeft = st.maxJumps;
+      s.lateJumpTicks = 0;
+      emit(state, 'land', { slot: s.slot, x: s.x, y: s.y, hard: landImpact > TUNING.hardLandSpeed });
+    }
+    return false;
+  }
+  s.onGround = false;
+  s.groundId = null;
+  if (wasGround && !jumped) {
+    // Left the ground without jumping: the first jump is still available for the grace
+    // window, and is spent when that window closes.
+    s.lateJumpTicks = TUNING.lateJumpGrace;
+    return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------
+// melee
+// ---------------------------------------------------------------------------------------
+
+function eligible(t) {
+  return !t.eliminated && t.respawnTicks === 0 && t.koPending === null && t.invulnTicks === 0;
+}
+
+function resolveMelee(state) {
+  const slots = state.slots;
+  let n = 0;
+  for (let i = 0; i < slots.length; i++) {
+    const a = slots[i];
+    atkMove[i] = a.move === null ? 'forward' : a.move;
+    atkKind[i] = a.attackKind === null ? 'unarmed' : a.attackKind;
+    if (a.action !== 'attack_forward' && a.action !== 'attack_up' && a.action !== 'attack_down') continue;
+    const boxes = FIGHTERS[a.fighterId].moves[a.move].hitboxes;
+    for (let h = 0; h < boxes.length; h++) {
+      const hb = boxes[h];
+      if (a.actionTick < hb.from || a.actionTick >= hb.to) continue;
+      const bx = a.facing > 0 ? a.x + hb.x : a.x - hb.x - hb.w;
+      const by = a.y + hb.y;
+      for (let j = 0; j < slots.length; j++) {
+        const t = slots[j];
+        if (t === a || !eligible(t)) continue;
+        if (a.attackHits.indexOf(t.slot) >= 0) continue;
+        const tb = FIGHTERS[t.fighterId].body;
+        const cx = t.x + tb.cx;
+        const cy = t.y + tb.cy;
+        // The reference asks whether the target's hurtbox centre is inside the hitbox.
+        if (cx <= bx || cx >= bx + hb.w || cy <= by || cy >= by + hb.h) continue;
+        let dup = false;
+        for (let k = 0; k < n; k++) {
+          if (pairA[k] === i && pairT[k] === j) { dup = true; break; }
+        }
+        if (dup) continue;
+        if (n === HIT_CAP) throw new Error('resolveMelee: hit pair buffer overflow');
+        pairA[n] = i;
+        pairT[n] = j;
+        n++;
+      }
+    }
+  }
+
+  for (let k = 0; k < n; k++) {
+    const ai = pairA[k];
+    const a = slots[ai];
+    const t = slots[pairT[k]];
+    if (t.koPending !== null) continue;
+    const move = FIGHTERS[a.fighterId].moves[atkMove[ai]];
+    const kind = atkKind[ai];
+    const item = kind === 'unarmed' ? null : ITEMS[kind];
+    const tb = FIGHTERS[t.fighterId].body;
+    hit.attacker = a.slot;
+    hit.damage = move.damage * (item === null ? 1 : item.damageMult);
+    hit.baseKb = move.baseKb;
+    hit.kbScale = move.kbScale;
+    hit.hitstun = move.hitstun;
+    hit.hitstunMax = move.hitstunMax;
+    hit.hitstop = move.hitstop;
+    hit.hitstopBonus = item === null ? 0 : item.hitstopBonus;
+    hit.kbMult = item === null ? 1 : item.kbMult;
+    hit.heavy = item !== null && item.heavy;
+    hit.angle = move.angle;
+    hit.dirX = a.facing * cosDeg(move.angle) + 0;
+    hit.dirY = sinDeg(move.angle);
+    hit.source = 'melee';
+    hit.x = t.x + tb.cx;
+    hit.y = t.y + tb.cy;
+    a.attackHits.push(t.slot);
+    const stop = applyHit(state, t);
+    if (stop > a.hitstopTicks) a.hitstopTicks = stop;
+  }
+}
+
+/** Apply the scratch `hit` to `t`. Returns the hitstop length in ticks. */
+function applyHit(state, t) {
+  const f = FIGHTERS[t.fighterId];
+  const st = f.stats;
+  const damage = hit.damage * TUNING.damageScale;
+  t.health -= damage;
+  if (t.health < 0) t.health = 0;
+  const pct = state.rules.startHealth - t.health;
+  const kb = (hit.baseKb + pct * hit.kbScale + damage * TUNING.kbDmgScale) * hit.kbMult / st.weight;
+  t.vx = hit.dirX * kb;
+  t.vy = hit.dirY * kb;
+
+  const stun = Math.min(hit.hitstunMax, Math.floor(kb * hit.hitstun));
+  let stop = hit.hitstop + hit.hitstopBonus + Math.round(kb * TUNING.hitstopKbScale);
+  if (stop < TUNING.hitstopMin) stop = TUNING.hitstopMin;
+  else if (stop > TUNING.hitstopMax) stop = TUNING.hitstopMax;
+
+  if (stun > 0) {
+    t.hitstunTicks = stun;
+    t.action = 'hitstun';
+    t.actionTick = 0;
+    t.actionTotal = stun;
+  } else {
+    t.actionTotal = 0;
+  }
+  t.actionStage = null;
+  t.move = null;
+  t.attackKind = null;
+  t.onGround = false;
+  t.groundId = null;
+  if (t.jumpsLeft > st.maxJumps - 1) t.jumpsLeft = st.maxJumps - 1;
+  t.lateJumpTicks = 0;
+  t.dropTicks = 0;
+  t.chargeTicks = 0;
+  t.charge01 = 0;
+  t.lastHitBy = hit.attacker;
+  t.hitstopTicks = stop;
+
+  emit(state, 'hit', {
+    attacker: hit.attacker,
+    target: t.slot,
+    damage,
+    kb,
+    angle: hit.angle,
+    dirX: hit.dirX,
+    dirY: hit.dirY,
+    heavy: hit.heavy,
+    hitstopTicks: stop,
+    source: hit.source,
+    x: hit.x,
+    y: hit.y,
+  });
+  if (t.health <= 0) t.koPending = 'health';
+  return stop;
+}
+
+// ---------------------------------------------------------------------------------------
+// projectiles
+// ---------------------------------------------------------------------------------------
+
+function updateProjectiles(state) {
+  const slots = state.slots;
+  const list = state.projectiles;
+  let w = 0;
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    const src = p.kind === 'blaster' ? ITEMS.blaster.projectile : FIGHTERS[slots[p.owner].fighterId].projectile;
+    p.vy -= src.gravity;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 1;
+    let dead = false;
+    if (p.life <= 0) {
+      emit(state, 'projectile_expire', { projectileId: p.id, owner: p.owner, x: p.x, y: p.y });
+      dead = true;
+    } else {
+      for (let j = 0; j < slots.length; j++) {
+        const t = slots[j];
+        if (t.slot === p.owner || !eligible(t)) continue;
+        const b = FIGHTERS[t.fighterId].bodyVsProjectile;
+        const cx = t.x + b.cx;
+        const cy = t.y + b.cy;
+        if (Math.abs(cx - p.x) >= p.r + b.w / 2 || Math.abs(cy - p.y) >= p.r + b.h / 2) continue;
+        hit.attacker = p.owner;
+        hit.damage = p.damage;
+        hit.baseKb = src.baseKb;
+        hit.kbScale = src.kbScale;
+        hit.hitstun = src.hitstun;
+        hit.hitstunMax = src.hitstunMax;
+        hit.hitstop = src.hitstop;
+        hit.hitstopBonus = 0;
+        hit.kbMult = p.kb;
+        hit.heavy = p.heavy;
+        hit.angle = p.angle;
+        hit.dirX = p.dirX;
+        hit.dirY = p.dirY;
+        hit.source = 'projectile';
+        hit.x = cx;
+        hit.y = cy;
+        applyHit(state, t);
+        emit(state, 'projectile_hit', { projectileId: p.id, owner: p.owner, target: t.slot, x: p.x, y: p.y });
+        dead = true;
+        break;
+      }
+    }
+    if (!dead) list[w++] = p;
+  }
+  list.length = w;
+}
+
+// ---------------------------------------------------------------------------------------
+// items
+// ---------------------------------------------------------------------------------------
+
+function updateItems(state, stage) {
+  if (state.phase === 'fight') {
+    state.itemTimer -= 1;
+    if (state.itemTimer <= 0) spawnItem(state, stage);
+  }
+  const slots = state.slots;
+  const list = state.items;
+  let w = 0;
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    const def = ITEMS[it.kind];
+    if (it.state === 'fuse') {
+      it.vy -= def.gravity;
+      if (it.vy < -def.maxFall) it.vy = -def.maxFall;
+      const py = it.y;
+      it.x += it.vx;
+      it.y += it.vy;
+      const p = landingPlatform(stage, it.x, py, it.y);
+      if (p !== null) {
+        it.y = p.y + p.h + def.size;
+        it.vy = 0;
+        it.vx *= def.groundFriction;
+      }
+      it.fuseTicks -= 1;
+      if (it.fuseTicks > 0) list[w++] = it;
+      else explode(state, it);
+      continue;
+    }
+
+    it.vy -= ITEM_SPAWN.gravity;
+    if (it.vy < -ITEM_SPAWN.maxFallSpeed) it.vy = -ITEM_SPAWN.maxFallSpeed;
+    const py = it.y;
+    it.y += it.vy;
+    const p = landingPlatform(stage, it.x, py, it.y);
+    if (p !== null) {
+      it.y = p.y + p.h + def.size;
+      it.vy = 0;
+      it.state = 'rest';
+    }
+    it.age += 1;
+    if (it.age > ITEM_SPAWN.lifetimeTicks || it.y < stage.blast.bottom) continue;
+
+    let taken = false;
+    for (let j = 0; j < slots.length; j++) {
+      const s = slots[j];
+      if (s.eliminated || s.respawnTicks > 0 || s.koPending !== null) continue;
+      if (!def.pickupWhileHolding && s.heldItem !== null) continue;
+      if (Math.abs(it.x - s.x) >= ITEM_PICKUP.halfWidth) continue;
+      if (Math.abs(it.y - (s.y + ITEM_PICKUP.offsetY)) >= ITEM_PICKUP.halfHeight) continue;
+      pickup(state, s, it, def);
+      taken = true;
+      break;
+    }
+    if (!taken) list[w++] = it;
+  }
+  list.length = w;
+}
+
+function landingPlatform(stage, x, py, y) {
+  if (y > py) return null;
+  const ps = stage.platforms;
+  let best = null;
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    if (x + TUNING.footHalfWidth <= p.x || x - TUNING.footHalfWidth >= p.x + p.w) continue;
+    const top = p.y + p.h;
+    if (py >= top && y <= top && (best === null || top > best.y + best.h)) best = p;
+  }
+  return best;
+}
+
+function spawnItem(state, stage) {
+  const xl = stage.size === 'xl';
+  const range = xl ? ITEM_SPAWN.intervalXl : ITEM_SPAWN.intervalCompact;
+  state.itemTimer = range[0] + Math.floor(nextRandom(state) * (range[1] - range[0] + 1));
+
+  let onField = 0;
+  for (let i = 0; i < state.items.length; i++) if (state.items[i].state !== 'fuse') onField++;
+  if (onField >= (xl ? ITEM_SPAWN.maxOnFieldXl : ITEM_SPAWN.maxOnFieldCompact)) return;
+
+  const ps = stage.platforms;
+  const p = ps[Math.floor(nextRandom(state) * ps.length)];
+  const table = ITEM_SPAWN.weights;
+  let roll = nextRandom(state);
+  let kind = table[table.length - 1].kind;
+  for (let i = 0; i < table.length; i++) {
+    if (roll < table[i].chance) {
+      kind = table[i].kind;
+      break;
+    }
+    roll -= table[i].chance;
+  }
+  const inset = Math.min(ITEM_SPAWN.edgeInset, p.w / 2);
+  const x = p.x + inset + nextRandom(state) * (p.w - inset * 2);
+  const y = Math.min(stage.blast.top - ITEM_SPAWN.topClearance, p.y + p.h + ITEM_SPAWN.dropHeight);
+  const id = state.nextId++;
+  state.items.push({ id, kind, owner: -1, x, y, vx: 0, vy: 0, state: 'fall', fuseTicks: 0, ammo: itemUses(kind), age: 0 });
+  emit(state, 'spawn_item', { itemId: id, kind, x, y });
+}
+
+function pickup(state, s, it, def) {
+  if (it.kind === 'heal') {
+    const before = s.health;
+    s.health += def.heal;
+    if (s.health > state.rules.startHealth) s.health = state.rules.startHealth;
+    emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: s.health - before, ammo: 0 });
+    return;
+  }
+  s.heldItem = it.kind;
+  s.itemAmmo = itemUses(it.kind);
+  emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: 0, ammo: s.itemAmmo });
+}
+
+function explode(state, bomb) {
+  const b = ITEMS.bomb;
+  const slots = state.slots;
+  for (let j = 0; j < slots.length; j++) {
+    const t = slots[j];
+    if (!eligible(t)) continue;
+    const tb = FIGHTERS[t.fighterId].body;
+    const cx = t.x + tb.cx;
+    const cy = t.y + tb.cy;
+    const dx = cx - bomb.x;
+    const dy = cy - bomb.y;
+    if (dx * dx + dy * dy >= b.radius * b.radius) continue;
+    const uy = dy + TUNING.explosionUpBias;
+    const len = Math.sqrt(dx * dx + uy * uy);
+    hit.attacker = bomb.owner;
+    hit.damage = b.damage;
+    hit.baseKb = TUNING.kbBase;
+    hit.kbScale = TUNING.kbPctScale;
+    hit.hitstun = b.hitstun;
+    hit.hitstunMax = b.hitstunMax;
+    hit.hitstop = b.hitstop;
+    hit.hitstopBonus = 0;
+    hit.kbMult = b.kb;
+    hit.heavy = true;
+    hit.angle = 0;
+    hit.dirX = len > 0 ? dx / len : 0;
+    hit.dirY = len > 0 ? uy / len : 1;
+    hit.source = 'explosion';
+    hit.x = cx;
+    hit.y = cy;
+    applyHit(state, t);
+  }
+  emit(state, 'explosion', { itemId: bomb.id, owner: bomb.owner, x: bomb.x, y: bomb.y, radius: b.radius });
+}
+
+// ---------------------------------------------------------------------------------------
+// boundaries, stocks, match result
+// ---------------------------------------------------------------------------------------
+
+function resolveBoundaries(state, stage) {
+  const b = stage.blast;
+  for (let i = 0; i < state.slots.length; i++) {
+    const s = state.slots[i];
+    if (s.eliminated || s.respawnTicks > 0 || s.koPending !== null) continue;
+    if (s.x < b.left || s.x > b.right || s.y < b.bottom || s.y > b.top) s.koPending = 'ringout';
+  }
+}
+
+function resolveStocks(state, stage) {
+  let any = false;
+  for (let i = 0; i < state.slots.length; i++) {
+    if (state.slots[i].koPending !== null) { any = true; break; }
+  }
+  if (!any) return;
+
+  for (let i = 0; i < state.slots.length; i++) {
+    const s = state.slots[i];
+    if (s.koPending === null) continue;
+    const cause = s.koPending;
+    s.koPending = null;
+    s.stocks -= 1;
+    const speed = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
+    emit(state, 'ko', {
+      slot: s.slot,
+      cause,
+      x: s.x,
+      y: s.y,
+      dirX: speed > 0 ? s.vx / speed : 0,
+      dirY: speed > 0 ? s.vy / speed : 0,
+    });
+    emit(state, 'stock_lost', { slot: s.slot, stocks: s.stocks < 0 ? 0 : s.stocks });
+    if (s.heldItem !== null) {
+      emit(state, 'item_break', { slot: s.slot, kind: s.heldItem, reason: 'ko' });
+      s.heldItem = null;
+      s.itemAmmo = 0;
+    }
+    s.chargeTicks = 0;
+    s.charge01 = 0;
+    s.hitstunTicks = 0;
+    s.hitstopTicks = 0;
+    s.actionTick = 0;
+    s.actionTotal = 0;
+    s.actionStage = null;
+    s.move = null;
+    s.attackKind = null;
+    s.aim = 'f';
+    s.vx = 0;
+    s.vy = 0;
+    s.onGround = false;
+    s.groundId = null;
+    s.dropTicks = 0;
+    s.lateJumpTicks = 0;
+    s.jumpBufferTicks = 0;
+    s.attackBufferTicks = 0;
+    if (s.stocks <= 0) {
+      s.stocks = 0;
+      s.eliminated = true;
+      s.spectator = true;
+      s.respawnTicks = 0;
+      s.action = 'out';
+      emit(state, 'eliminated', { slot: s.slot });
+    } else if (TUNING.respawnDelayTicks > 0) {
+      s.action = 'respawn';
+      s.respawnTicks = TUNING.respawnDelayTicks;
+    } else {
+      respawn(state, stage, s);
+    }
+  }
+
+  let alive = 0;
+  let last = null;
+  for (let i = 0; i < state.slots.length; i++) {
+    const s = state.slots[i];
+    if (!s.eliminated) {
+      alive += 1;
+      last = s;
+    }
+  }
+  if (alive === 0) {
+    state.phase = 'over';
+    state.winner = null;
+    state.draw = true;
+    emit(state, 'match_end', { winner: null, draw: true });
+  } else if (alive === 1 && state.slots.length > 1) {
+    state.phase = 'over';
+    state.winner = last.slot;
+    state.draw = false;
+    emit(state, 'match_end', { winner: last.slot, draw: false });
+  }
+}
+
+function respawn(state, stage, s) {
+  const spawn = stage.spawns[s.slot % stage.spawns.length];
+  const f = FIGHTERS[s.fighterId];
+  s.x = spawn.x;
+  s.y = spawn.y;
+  s.vx = 0;
+  s.vy = 0;
+  s.facing = spawn.x < (stage.blast.left + stage.blast.right) / 2 ? 1 : -1;
+  s.health = state.rules.startHealth;
+  s.invulnTicks = TUNING.respawnInvulnTicks;
+  s.jumpsLeft = f.stats.maxJumps;
+  s.lateJumpTicks = 0;
+  s.dropTicks = 0;
+  s.jumpBufferTicks = 0;
+  s.attackBufferTicks = 0;
+  s.action = 'fall';
+  s.actionTick = 0;
+  s.actionTotal = 0;
+  s.actionStage = null;
+  s.move = null;
+  s.attackKind = null;
+  s.onGround = false;
+  s.groundId = null;
+  emit(state, 'respawn', { slot: s.slot, x: s.x, y: s.y });
+}
