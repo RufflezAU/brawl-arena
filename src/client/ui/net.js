@@ -35,16 +35,16 @@ export function readNet(api, data) {
   }
   out.status = src.status || src.state || (src.connected ? 'connected' : 'offline');
   out.connected = src.connected ?? ['connected', 'open', 'ready', 'in-room'].includes(out.status);
-  out.inRoom = !!(src.room || src.code || src.inRoom);
+  out.inRoom = !!(src.room || src.code || src.roomCode || src.inRoom) || (src.mode != null && src.mode !== 'none');
   const room = src.room || src;
-  out.code = room.code ?? src.code ?? null;
+  out.code = room.code ?? src.code ?? src.roomCode ?? null;
   out.url = room.url ?? src.url ?? src.shareUrl ?? null;
   out.capacity = room.capacity ?? room.maxPlayers ?? src.capacity ?? 8;
-  out.isHost = !!(room.isHost ?? src.isHost ?? room.hostId === src.selfId);
   out.error = src.error ?? room.error ?? null;
-  out.ping = src.ping ?? src.latency ?? null;
+  out.ping = src.ping ?? src.latency ?? src.rttMs ?? null;
   out.stageId = room.stageId ?? src.stageId ?? null;
-  const players = room.players || src.players || [];
+  // shell's bridge maps `players` with isLocal/isHost, so prefer the top-level list.
+  const players = src.players || room.players || [];
   out.players = players.map((p, i) => ({
     id: p.id ?? p.clientId ?? i,
     tag: p.tag ?? p.name ?? `P${i + 1}`,
@@ -55,6 +55,8 @@ export function readNet(api, data) {
     color: p.playerColor ?? p.color ?? null,
     spectator: !!p.spectator,
   }));
+  const me = out.players.find((p) => p.isLocal);
+  out.isHost = !!(room.isHost ?? src.isHost ?? (me && me.isHost) ?? (room.hostId != null && room.hostId === src.clientId));
   out.full = !!(room.full ?? src.full) || out.players.length >= out.capacity;
   out.allReady = out.players.length > 0 && out.players.every((p) => p.ready);
   return out;

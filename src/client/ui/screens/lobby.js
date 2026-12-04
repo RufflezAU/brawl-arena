@@ -32,24 +32,41 @@ export function createLobby(app) {
         app.emit('start-match', cfg);
       };
 
+      // While a room is open the lobby must not start a local match: the room owns the
+      // stage and the match (qa's finding), so the practice column is held back.
+      const inRoom = () => readNet(app.api, data).inRoom;
+      const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
+        variant: 'primary', size: 'xl', autofocus: true,
+      });
+      const quickBtn = button(`QUICK FIGHT · ${lastFighter?.name || 'Blaze'} on ${lastStage?.name || 'Battle Plains'}`, quickFight, {
+        size: 'l',
+      });
+      const practiceStageBtn = button('Practice stage', () => app.go('stage-select', { mode: 'offline' }));
+      const playNote = el('div', { class: 'bui-note' });
+      const syncPlay = () => {
+        const held = inRoom();
+        for (const b of [practiceBtn, quickBtn, practiceStageBtn]) b.disabled = held;
+        playNote.textContent = held
+          ? 'You are in an online room — leave the room to play offline practice.'
+          : 'Practice runs entirely in this browser: no account, no download, no internet connection needed.';
+      };
+      syncPlay();
+
       const play = el('div', { class: 'bui-col' },
         el('div', { class: 'bui-h2', text: 'Play' }),
-        button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
-          variant: 'primary', size: 'xl', autofocus: true,
-        }),
-        button(`QUICK FIGHT · ${lastFighter?.name || 'Blaze'} on ${lastStage?.name || 'Battle Plains'}`, quickFight, {
-          size: 'l',
-        }),
-        el('div', { class: 'bui-note', text: 'Practice runs entirely in this browser: no account, no download, no internet connection needed.' }),
+        practiceBtn,
+        quickBtn,
+        playNote,
         el('div', { class: 'bui-row' },
           button('Settings', () => app.go('settings', { from: 'lobby' })),
-          button('Choose stage', () => app.go('stage-select', { mode: 'offline' })),
+          practiceStageBtn,
         ),
       );
 
       const netPanel = el('div', { class: 'bui-col' });
       const renderNet = () => {
         netPanel.replaceChildren(...onlinePanel(app, data));
+        syncPlay();
       };
       renderNet();
       const offNet = subscribeNet(app.api, renderNet);
@@ -80,7 +97,9 @@ export function createLobby(app) {
 
       return {
         el: panel,
-        primary: () => app.go('fighter-select', { mode: 'offline' }),
+        primary: () => {
+          if (!inRoom()) app.go('fighter-select', { mode: 'offline' });
+        },
         back: () => false,
         dispose() {
           offNet();

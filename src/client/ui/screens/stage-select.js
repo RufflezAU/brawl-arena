@@ -1,18 +1,23 @@
 // Stage select. Offline: pick the arena and start. Online: the host picks, everyone
 // else sees the choice being made.
+//
+// An open room always owns the stage, whatever route opened this screen: while a room is
+// open the picker can only set the room's stage, never start a local match.
 
 import { el, button, setChildren } from '../dom.js';
 import { STAGE_LIST, defaultStageId, stageById } from '../data.js';
 import { buildMatchCfg, defaultBotFighters } from '../match.js';
-import { netCall } from '../net.js';
+import { netCall, readNet } from '../net.js';
 
 export function createStageSelect(app) {
   return {
     build(data) {
-      const mode = data.mode === 'online' ? 'online' : 'offline';
-      const isHost = mode === 'offline' ? true : data.isHost !== false;
       const s = app.settings();
-      let selected = data.stageId || s.last.stageId || defaultStageId();
+      const net = readNet(app.api, data);
+      const inRoom = () => readNet(app.api, data).inRoom;
+      const mode = net.inRoom || data.mode === 'online' ? 'online' : 'offline';
+      const isHost = mode === 'offline' ? true : (net.inRoom ? net.isHost : data.isHost !== false);
+      let selected = data.stageId || (net.inRoom && net.stageId) || s.last.stageId || defaultStageId();
       if (!stageById(selected)) selected = defaultStageId();
 
       const cards = new Map();
@@ -36,6 +41,23 @@ export function createStageSelect(app) {
         grid.appendChild(card);
       }
 
+      const detail = el('div', { class: 'bui-note' });
+      const primaryBtn = button('', () => startOffline(), { variant: 'primary', size: 'xl', autofocus: true });
+      const renderDetail = () => {
+        const st = stageById(selected);
+        detail.textContent = st
+          ? `${st.name} · ${st.size === 'xl' ? 'XL arena: the camera follows the fight' : 'compact arena: fixed framing'} · ${st.platforms?.length || 0} platforms`
+          : '';
+        primaryBtn.textContent = `START FIGHT · ${st?.name || ''}`;
+      };
+      renderDetail();
+
+      const applyToRoom = () => {
+        app.emit('stage-picked', { stageId: selected });
+        netCall(app, 'setStage', [selected], 'stage');
+        if (!app.back()) app.go('lobby', {});
+      };
+
       function select(id) {
         if (!isHost) return;
         selected = id;
@@ -45,25 +67,16 @@ export function createStageSelect(app) {
         }
         app.set({ last: { stageId: id } });
         renderDetail();
-        if (mode === 'online') app.emit('stage-picked', { stageId: id });
+        // In a room the host's pick is the room's pick: apply it and go back to the room.
+        if (mode === 'online') applyToRoom();
       }
 
-      const detail = el('div', { class: 'bui-note' });
-      const primaryBtn = button('', () => (mode === 'online' ? confirmOnline() : startOffline()), {
-        variant: 'primary', size: mode === 'online' ? 'l' : 'xl', autofocus: true, disabled: mode === 'online' && !isHost,
-      });
-      const renderDetail = () => {
-        const st = stageById(selected);
-        detail.textContent = st
-          ? `${st.name} · ${st.size === 'xl' ? 'XL arena: the camera follows the fight' : 'compact arena: fixed framing'} · ${st.platforms?.length || 0} platforms`
-          : '';
-        primaryBtn.textContent = mode === 'online'
-          ? `Set stage: ${st?.name || ''}`
-          : `START FIGHT · ${st?.name || ''}`;
-      };
-      renderDetail();
-
-      const startOffline = () => {
+      function startOffline() {
+        if (inRoom()) {
+          // A room opened while this screen was up: the room wins, never a local match.
+          applyToRoom();
+          return;
+        }
         const cfg = buildMatchCfg({
           fighterId: data.fighterId || s.last.fighterId,
           stageId: selected,
@@ -73,19 +86,16 @@ export function createStageSelect(app) {
         });
         app.set({ last: { stageId: selected, fighterId: cfg.fighterId } });
         app.emit('start-match', cfg);
-      };
-
-      const confirmOnline = () => {
-        app.emit('stage-picked', { stageId: selected });
-        netCall(app, 'setStage', [selected], 'stage');
-        if (!app.back()) app.go('lobby', {});
-      };
+      }
 
       const footer = [
         button('Back', () => app.back()),
-        isHost
-          ? primaryBtn
-          : el('span', { class: 'bui-note', text: 'The host is choosing the stage.' }),
+        mode === 'online'
+          ? el('span', {
+            class: 'bui-note',
+            text: isHost ? 'Pick a stage to set it for the room.' : 'The host is choosing the stage.',
+          })
+          : primaryBtn,
       ];
 
       const panel = el('div', { class: 'bui-panel bui-panel--wide' },
@@ -101,7 +111,7 @@ export function createStageSelect(app) {
 
       return {
         el: panel,
-        primary: () => panel.querySelector('[data-autofocus="1"]')?.click(),
+        primary: () => (mode === 'online' ? app.back() : primaryBtn.click()),
         back: () => false,
         onShow() {
           cards.get(selected)?.focus();
