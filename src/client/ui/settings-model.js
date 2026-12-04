@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   accessibility: { reducedMotion: null, screenShake: true, flashes: true },
   last: { fighterId: null, stageId: null, stocks: 3, botLevel: 2 },
   input: { bindings: null },
+  debug: { practiceOverlay: false },
 });
 
 export const GRAPHICS_TIERS = ['auto', 'low', 'medium', 'high', 'ultra'];

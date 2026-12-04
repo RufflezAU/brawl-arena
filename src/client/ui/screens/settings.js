@@ -11,6 +11,7 @@ const TABS = [
   { id: 'audio', label: 'Audio' },
   { id: 'accessibility', label: 'Accessibility' },
   { id: 'controls', label: 'Controls' },
+  { id: 'practice', label: 'Practice' },
 ];
 
 export function createSettingsScreen(app) {
@@ -49,7 +50,8 @@ export function createSettingsScreen(app) {
         const build = tab === 'graphics' ? graphicsTab
           : tab === 'audio' ? audioTab
             : tab === 'accessibility' ? accessibilityTab
-              : controlsTab;
+              : tab === 'practice' ? practiceTab
+                : controlsTab;
         body.replaceChildren(...build(ctx));
       };
 
@@ -191,6 +193,24 @@ function accessibilityTab({ app, syncers }) {
       get: () => app.settings().accessibility.flashes,
       set: (v) => app.set({ accessibility: { flashes: v } }),
     }), 'Turn off to remove bright impact flashes. KO cues stay readable without them.'),
+  ];
+}
+
+function practiceTab({ app, syncers }) {
+  return [
+    el('div', { class: 'bui-h3', text: 'Practice' }),
+    field('Practice overlay', toggle({
+      app,
+      syncers,
+      label: 'Show practice overlay',
+      get: () => !!app.settings().debug?.practiceOverlay,
+      set: (v) => {
+        app.set({ debug: { practiceOverlay: v } });
+        try {
+          app.api?.setPracticeOverlay?.(v);
+        } catch { /* the app layer applies it from the settings change instead */ }
+      },
+    }), 'Draws input history, the stages of an attack, hitboxes, hurtboxes and the blast boundaries. The app applies it from the next match.'),
   ];
 }
 
