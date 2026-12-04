@@ -3,6 +3,7 @@
 import { el, button, kbd } from '../dom.js';
 import { ACTION_LIST, actionLabel } from '../data.js';
 import { labelsFor } from '../bindings.js';
+import { DROP_HINT } from '../hints.js';
 
 const SHOW_ACTIONS = ['left', 'right', 'jump', 'down', 'attack', 'special'];
 
@@ -47,7 +48,7 @@ export function createPause(app) {
         el('div', { class: 'bui-col' },
           el('div', { class: 'bui-h3', text: 'Controls' }),
           el('div', { class: 'bui-legend' }, rows),
-          el('div', { class: 'bui-hint', text: 'Up/Down + Attack = launcher / sweep. Hold Special to charge.' }),
+          el('div', { class: 'bui-hint', text: DROP_HINT }),
         ),
       );
 

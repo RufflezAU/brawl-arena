@@ -6,6 +6,7 @@ import {
   ACTION_LIST, actionLabel, defaultFighterId, defaultStageId, fighterById, stageById,
 } from '../data.js';
 import { labelsFor } from '../bindings.js';
+import { DROP_HINT } from '../hints.js';
 import { buildMatchCfg, defaultBotFighters } from '../match.js';
 import { readNet, subscribeNet, netCall, statusLabel } from '../net.js';
 
@@ -73,7 +74,7 @@ export function createLobby(app) {
         el('div', { class: 'bui-col' },
           el('div', { class: 'bui-h3', text: 'Controls' }),
           legend,
-          el('div', { class: 'bui-hint', text: 'Up/Down + Attack = launcher / sweep. Hold Special to charge. Gamepad works too.' }),
+          el('div', { class: 'bui-hint', text: DROP_HINT }),
         ),
       );
 
