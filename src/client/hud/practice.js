@@ -401,4 +401,8 @@ export function practiceLegend(ctx, x, y) {
   drawText(ctx, 'amber in MOVE = Down: drops through ANY platform, including the main floor, and fast-falls in the air', x, y + 26, {
     size: 10, weight: 700, color: UI.warn, strokeWidth: 3,
   });
+  // ...except while a down-aimed attack owns the grounded Down press (#127).
+  drawText(ctx, 'Down + Attack on the ground is the down sweep and owns that press — Down drops again once the swing is over', x, y + 39, {
+    size: 10, weight: 700, color: UI.warn, strokeWidth: 3,
+  });
 }
