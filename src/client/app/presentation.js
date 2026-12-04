@@ -130,7 +130,11 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
       if (!rig) continue;
       rig.group.position.x = vs.x;
       rig.group.position.y = vs.y;
-      rig.group.scale.x = vs.facing < 0 ? -1 : 1;
+      // Facing is mirrored once inside the rig (pivot scale.x from `extras.facing`,
+      // or root scale.x on rigs that mirror themselves). Do NOT also mirror
+      // `rig.group.scale.x` here: a second flip would cancel the first and the
+      // fighter would never turn around, and assigning ±1 would clobber the rig's
+      // fitted uniform scale. `s.facing` already tracks the direction they're walking.
       const p = mods.poseFor(vs);
       rig.setPose(p.pose, p.t, p.extras || {});
       rig.update(dt);

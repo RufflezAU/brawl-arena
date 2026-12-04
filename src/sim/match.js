@@ -863,15 +863,24 @@ function updateItems(state, stage) {
       continue;
     }
 
-    it.vy -= ITEM_SPAWN.gravity;
-    if (it.vy < -ITEM_SPAWN.maxFallSpeed) it.vy = -ITEM_SPAWN.maxFallSpeed;
-    const py = it.y;
-    it.y += it.vy;
-    const p = landingPlatform(stage, it.x, py, it.y);
-    if (p !== null) {
-      it.y = p.y + p.h + def.size;
+    // A dropped item falls until it lands, then snaps to rest on the platform and
+    // stays exactly where it is: no residual velocity, no re-falling, no jitter.
+    // Only a still-falling item integrates; a resting item is left untouched.
+    if (it.state !== 'rest') {
+      it.vy -= ITEM_SPAWN.gravity;
+      if (it.vy < -ITEM_SPAWN.maxFallSpeed) it.vy = -ITEM_SPAWN.maxFallSpeed;
+      const py = it.y;
+      it.y += it.vy;
+      const p = landingPlatform(stage, it.x, py, it.y);
+      if (p !== null) {
+        it.y = p.y + p.h + def.size;
+        it.vx = 0;
+        it.vy = 0;
+        it.state = 'rest';
+      }
+    } else {
+      it.vx = 0;
       it.vy = 0;
-      it.state = 'rest';
     }
     it.age += 1;
     if (it.age > ITEM_SPAWN.lifetimeTicks || it.y < stage.blast.bottom) continue;

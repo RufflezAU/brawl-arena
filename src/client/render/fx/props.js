@@ -64,13 +64,14 @@ export function createProps({ tintOverride = null } = {}) {
     // the surface rather than sinking into it.
     const vis = 1.25;
     const k = (s / 14) * vis;
-    // simcore keeps `state: 'fall'` on a pickup even after it lands, so "falling" is read
-    // from its velocity; only the thrown bomb carries a distinct state ('fuse').
+    // Only the thrown bomb carries a distinct state ('fuse'); a landed pickup rests
+    // (`state: 'rest'`, `vy` 0) and must sit exactly in place. "Falling" (and its drop
+    // column) is read from velocity but never applied to a resting item.
     const armed = it.state === 'fuse';
-    const falling = !armed && Math.abs(it.vy || 0) > 0.6;
-    const bob = falling || armed ? 0 : Math.sin(clock * 3 + (it.id || 0)) * 3;
+    const resting = it.state === 'rest';
+    const falling = !armed && !resting && Math.abs(it.vy || 0) > 0.6;
     const x = it.x;
-    const y = it.y + bob + (armed ? 0 : (vis - 1) * s * 0.5);
+    const y = it.y + (armed ? 0 : (vis - 1) * s * 0.5);
 
     if (falling) {
       // The reference's drop column, so a spawning item can be found before it lands.
@@ -110,7 +111,8 @@ export function createProps({ tintOverride = null } = {}) {
       const left = armed ? Math.max(0, Math.min(1, (it.fuseTicks || 0) / BOMB_FUSE)) : 1;
       const fuseLen = (armed ? 5 + 13 * left : 18) * k;
       const rate = armed ? 5 + (1 - left) * 22 : 4;
-      const blink = Math.floor(clock * rate) % 2 === 0;
+      // The tip only blinks on a live (armed, thrown) bomb; a resting bomb sits still.
+      const blink = armed && Math.floor(clock * rate) % 2 === 0;
       rect(alphaLayer, x, y, 24 * k, 24 * k, 0, c(armed && blink ? 0xe33a3a : 0x2b2d42), 1, SHAPE.HARD);
       rect(alphaLayer, x - 4 * k, y + 5 * k, 8 * k, 8 * k, 0, c(0xffffff), 0.4, SHAPE.HARD);
       // fuse runs up and to the right from the top of the ball
