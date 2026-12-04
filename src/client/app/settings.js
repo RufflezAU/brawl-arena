@@ -2,7 +2,7 @@
 // to a section (`settings.audio`, `settings.graphics`, ...) and still see updates.
 //
 // Key names are the ones `ui` publishes (#21) and `audio` / `input` read:
-//   graphics{tier,pixelRatioCap,shadows,bloom}  audio{music,sfx,muted}
+//   graphics{tier,pixelRatioCap,bloom}  audio{music,sfx,muted}
 //   accessibility{reducedMotion,screenShake,flashes}  profile{name}
 //   last{fighterId,stageId,stocks,botLevel}  input{bindings}
 
@@ -14,7 +14,9 @@ function prefersReducedMotion() {
 
 function defaults() {
   return {
-    graphics: { tier: 'auto', pixelRatioCap: 2, shadows: false, bloom: true },
+    // Dynamic shadows are not offered: measured against a real caster they change 0 pixels on the
+    // baked, unlit stages (see docs/VERIFICATION.md §4). `measureShadows()` stays as the diagnostic.
+    graphics: { tier: 'auto', pixelRatioCap: 2, bloom: true },
     audio: { music: 0.6, sfx: 0.8, muted: false },
     accessibility: { reducedMotion: prefersReducedMotion(), screenShake: true, flashes: true },
     profile: { name: '' },

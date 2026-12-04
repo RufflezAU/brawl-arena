@@ -8,24 +8,24 @@ export const TIERS = {
   ultra: {
     id: 'ultra', label: 'Ultra',
     maxPixels: 3840 * 2160, maxDpr: 2, msaa: 4,
-    bloom: true, bloomScale: 0.5, shadows: false, fxDensity: 1, parallax: 1, anisotropy: 8,
+    bloom: true, bloomScale: 0.5, fxDensity: 1, parallax: 1, anisotropy: 8,
   },
   high: {
     id: 'high', label: 'High',
     maxPixels: 1920 * 1080, maxDpr: 2, msaa: 4,
-    bloom: true, bloomScale: 0.5, shadows: false, fxDensity: 1, parallax: 1, anisotropy: 4,
+    bloom: true, bloomScale: 0.5, fxDensity: 1, parallax: 1, anisotropy: 4,
   },
   medium: {
     id: 'medium', label: 'Medium',
     maxPixels: 1600 * 900, maxDpr: 1.5, msaa: 2,
-    bloom: true, bloomScale: 0.35, shadows: false, fxDensity: 0.8, parallax: 1, anisotropy: 2,
+    bloom: true, bloomScale: 0.35, fxDensity: 0.8, parallax: 1, anisotropy: 2,
   },
   // Named integrated-GPU tier: Intel UHD 620 / Iris Xe class (and anything the detector calls
   // integrated). No MSAA, no bloom pass, 720p drawing buffer, half effect density.
   low: {
     id: 'low', label: 'Low (integrated GPU: Intel UHD 620 / Iris Xe class)',
     maxPixels: 1280 * 720, maxDpr: 1, msaa: 0,
-    bloom: false, bloomScale: 0, shadows: false, fxDensity: 0.5, parallax: 0.6, anisotropy: 1,
+    bloom: false, bloomScale: 0, fxDensity: 0.5, parallax: 0.6, anisotropy: 1,
   },
 };
 
@@ -75,7 +75,7 @@ export function resolveTier(settings, gpu) {
   // Per-setting overrides on top of the tier.
   if (typeof g.pixelRatioCap === 'number' && g.pixelRatioCap > 0) tier.maxDpr = Math.min(tier.maxDpr, g.pixelRatioCap);
   if (typeof g.bloom === 'boolean') tier.bloom = tier.bloom && g.bloom;
-  if (typeof g.shadows === 'boolean') tier.shadows = g.shadows;
+  // `graphics.shadows` is deliberately not read: dynamic shadows are not offered (see settings.js).
   tier.requested = wanted;
   tier.gpu = gpu || null;
   return tier;
