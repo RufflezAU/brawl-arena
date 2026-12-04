@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Brawl Arena Online</title>
+<style>
+  /* Shell chrome only. `ui` owns everything inside #ui-root, `hud` everything inside #hud-root. */
+  :root { --bg:#0b0d1a; --fg:#f2f3fa; --accent:#ff5a4e; --gold:#ffd43b; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); overflow:hidden;
+    font-family:system-ui,"Segoe UI",Arial,sans-serif; }
+  #app { position:fixed; inset:0; overflow:hidden; }
+  #stage { position:absolute; inset:0; width:100%; height:100%; display:block; background:#05060d;
+    touch-action:none; outline:none; }
+  #hud-root, #ui-root { position:absolute; inset:0; pointer-events:none; }
+  #hud-root { z-index:10; }
+  #ui-root { z-index:20; }
+  #boot { position:absolute; inset:0; z-index:40; display:flex; flex-direction:column; gap:14px;
+    align-items:center; justify-content:center; text-align:center; padding:24px;
+    background:radial-gradient(ellipse at center,#141833 0%,#0b0d1a 70%); transition:opacity .35s ease; }
+  #boot[data-state="ready"] { opacity:0; pointer-events:none; }
+  #boot h1 { margin:0; font-size:clamp(26px,5vw,52px); letter-spacing:5px;
+    background:linear-gradient(90deg,#ff5a4e,#ffd43b); -webkit-background-clip:text; background-clip:text;
+    color:transparent; }
+  #boot p { margin:0; opacity:.75; letter-spacing:2px; font-size:13px; max-width:46ch; line-height:1.5; }
+  #boot-bar { width:min(320px,60vw); height:6px; border-radius:3px; background:#1c2040; overflow:hidden; }
+  #boot-bar i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ff5a4e,#ffd43b);
+    transition:width .2s ease; }
+  #boot[data-state="error"] #boot-bar { display:none; }
+  #boot[data-state="error"] p { color:#ffb4ac; opacity:1; }
+  #fatal { position:absolute; left:0; right:0; bottom:0; z-index:50; padding:8px 12px; font:12px/1.4 ui-monospace,monospace;
+    background:#3a1010; color:#ffd9d4; display:none; white-space:pre-wrap; max-height:40vh; overflow:auto; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" tabindex="0" aria-label="Brawl Arena Online"></canvas>
+  <div id="hud-root"></div>
+  <div id="ui-root"></div>
+  <div id="boot" data-state="loading" role="status" aria-live="polite">
+    <h1>BRAWL ARENA</h1>
+    <p id="boot-msg">Loading…</p>
+    <div id="boot-bar"><i></i></div>
+  </div>
+  <div id="fatal" role="alert"></div>
+</div>
+<noscript>Brawl Arena Online needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="/src/client/main.js"></script>
+</body>
+</html>
