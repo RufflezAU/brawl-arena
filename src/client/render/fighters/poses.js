@@ -103,24 +103,19 @@ export function sampleKeys(keys, tick) {
 }
 
 /**
- * The special throw. The sim fires on the release tick and gives the move no
- * recovery frames, so this timeline runs on the rig's own clock: 16 ticks from the
- * throwing pose through the follow-through and back to guard.
+ * The special throw. The sim fires on the release tick and then holds the action
+ * for `moves.special.recovery` ticks, so the keys are scaled to the action's own
+ * length: throwing pose at tick 0, follow-through, settle, and back to guard
+ * exactly when the action ends.
  */
-export function releaseKeys(def) {
+export function releaseKeys(def, total) {
   const atk = def.attacks.special;
   return [
     { at: 0, pose: atk.contact },
-    { at: 5, pose: push(atk.contact, atk.follow || { x: 1, lean: 0.05 }), ease: ease.out },
-    { at: 10, pose: atk.recover, ease: ease.out },
-    { at: 16, pose: def.poses.idle, ease: ease.inOut },
+    { at: Math.max(1, total * 0.3), pose: push(atk.contact, atk.follow || { x: 1, lean: 0.05 }), ease: ease.out },
+    { at: Math.max(2, total * 0.65), pose: atk.recover, ease: ease.out },
+    { at: total, pose: def.poses.idle, ease: ease.inOut },
   ];
-}
-
-export const RELEASE_SECONDS = 16 / 60;
-
-export function sampleRelease(def, seconds) {
-  return sampleKeys(releaseKeys(def), seconds * 60);
 }
 
 /**
@@ -184,20 +179,26 @@ function sampleRaw(def, rig, pose, t, extras) {
       return { ...base, aF: base.aF + shake, lean: base.lean - shake * 0.6, x: base.x + shake * 20 };
     }
     case 'special_release': {
-      // The sim fires on the release tick and gives the move no recovery frames, so
-      // the throw is played from the rig's own clock (see releaseKeys).
-      const tick = x.tick != null ? x.tick : t * 16;
-      return sampleKeys(releaseKeys(def), tick);
+      // Driven by the action like every other move; a caller with no actionTotal
+      // (a menu preview) gets a readable default length.
+      const total = x.total > 0 ? x.total : 16;
+      const tick = x.tick != null ? x.tick : t * total;
+      return sampleKeys(releaseKeys(def, total), tick);
     }
     case 'item_fire': {
-      // held fire: recoil kicks on every shot and settles within the interval
-      const tm = { startup: 1, active: 1, recovery: Math.max(2, x.total || 8), total: Math.max(3, x.total || 8) };
-      const tick = x.tick != null ? x.tick : t * tm.total;
+      // held fire: recoil kicks on every shot and settles within the fire interval
+      const total = Math.max(3, x.total || 8);
+      const tm = { startup: 1, active: 1, recovery: total - 2, total };
+      const tick = x.tick != null ? x.tick : t * total;
       return sampleKeys(attackKeys(def.attacks.fire, tm, ps.aim || ps.idle), tick);
     }
     case 'item_throw': {
-      const tm = { startup: 4, active: 2, recovery: Math.max(3, (x.total || 14) - 6), total: Math.max(9, x.total || 14) };
-      const tick = x.tick != null ? x.tick : t * tm.total;
+      // the sim owns the length; split it so the pose is back to guard when it ends
+      const total = Math.max(4, x.total || 14);
+      const startup = Math.max(1, Math.round(total * 0.3));
+      const active = Math.min(2, Math.max(1, total - startup - 1));
+      const tm = { startup, active, recovery: Math.max(1, total - startup - active), total };
+      const tick = x.tick != null ? x.tick : t * total;
       return sampleKeys(attackKeys(def.attacks.throw, tm, ps.idle), tick);
     }
     case 'hitstun':

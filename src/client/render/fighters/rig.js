@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { merge, shared } from './geo.js';
 import { createFighterMaterial, setLightFacing } from './shading.js';
-import { samplePose, mixPose, ease, sampleRelease, RELEASE_SECONDS } from './poses.js';
+import { samplePose, mixPose, ease } from './poses.js';
 import { artSize } from './timing.js';
 
 const _a = new THREE.Vector3();
@@ -40,8 +40,6 @@ export class Rig {
     this.wasGround = true;
     this.blinkAt = 2 + (def.phase || 0);
     this.blinkT = 0;
-    this.overlay = null;
-    this.prevCharge = 0;
     this.pose = 'idle';
     this.t = 0;
     this.extras = {};
@@ -256,23 +254,6 @@ export class Rig {
       c = mixPose(this.from, c, k);
     } else {
       this.from = null;
-    }
-    // Special throw: the sim gives the release no frames of its own, so the rig
-    // plays it from its own clock, triggered by the action or by the charge ending.
-    const charge = x.charge01 || 0;
-    if ((this.pose === 'special_release' && !this.overlay) || (this.prevCharge > 0 && charge <= 0)) {
-      this.overlay = { t: 0 };
-    }
-    this.prevCharge = charge;
-    if (this.overlay) {
-      this.overlay.t += dt;
-      const u = this.overlay.t / RELEASE_SECONDS;
-      if (u >= 1) {
-        this.overlay = null;
-      } else {
-        const w = u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5;
-        c = mixPose(c, sampleRelease(this.def, this.overlay.t), w);
-      }
     }
     // landing squash and launch stretch, from the ground flag rather than a pose
     const ground = x.onGround !== false;
