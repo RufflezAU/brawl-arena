@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Brawl Arena — two-session net check</title>
+    <style>
+      body { background: #0b0d1a; color: #f2f3fa; font: 13px/1.5 system-ui, sans-serif; margin: 12px; }
+      #log { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; max-height: 60vh; overflow: auto; }
+      canvas { display: block; background: #000; border: 1px solid #2c3158; margin: 8px 0; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      button { background: #181b33; color: inherit; border: 1px solid #3a4068; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <h3>Brawl Arena — net check (one page = one client session)</h3>
+    <div class="row">
+      <label>name <input id="name" value="P1" size="6" /></label>
+      <label>fighter
+        <select id="fighter"><option>blaze</option><option>bruno</option><option>zip</option><option>mystic</option></select>
+      </label>
+      <label>stage
+        <select id="stage"><option>plains</option><option>towers</option><option>isles</option><option>citadel</option><option>neon</option><option>crystal</option><option>forge</option></select>
+      </label>
+      <button id="create">create room</button>
+      <input id="code" placeholder="room code" size="6" />
+      <button id="join">join</button>
+      <button id="start">start match</button>
+      <button id="rematch">rematch</button>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="auto" /> autopilot inputs</label>
+      <label><input type="checkbox" id="show" checked /> draw</label>
+      <span id="status">idle</span>
+    </div>
+    <canvas id="cv" width="640" height="360"></canvas>
+    <div id="log"></div>
+
+    <script type="module">
+      import { createNetClient } from '/src/client/net/index.js';
+      import * as sim from '/src/sim/index.js';
+      import { STAGES } from '/src/sim/data/stages.js';
+
+      const $ = (id) => document.getElementById(id);
+      const logEl = $('log');
+      const log = (...parts) => {
+        logEl.textContent += parts.join(' ') + '\n';
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+      const status = (t) => ($('status').textContent = t);
+
+      const params = new URLSearchParams(location.search);
+      const wsUrl = params.get('ws') || `ws://${location.host}`;
+      if (params.get('name')) $('name').value = params.get('name');
+      if (params.get('fighter')) $('fighter').value = params.get('fighter');
+      if (params.get('stage')) $('stage').value = params.get('stage');
+      const keys = new Set();
+      addEventListener('keydown', (e) => {
+        keys.add(e.code);
+        if (/Arrow|Space/.test(e.code)) e.preventDefault();
+      });
+      addEventListener('keyup', (e) => keys.delete(e.code));
+      addEventListener('blur', () => keys.clear());
+
+      let autopilot = false;
+      let autoTick = 0;
+      function poll() {
+        if (autopilot) {
+          autoTick++;
+          const s = client.sample();
+          const me = s ? s.slots[client.state().localSlot] : null;
+          let mx = 0;
+          if (s && me) {
+            let best = null;
+            let bd = Infinity;
+            for (const o of s.slots) {
+              if (!o || o.slot === me.slot || o.eliminated) continue;
+              const d = Math.hypot(o.x - me.x, o.y - me.y);
+              if (d < bd) {
+                bd = d;
+                best = o;
+              }
+            }
+            if (best) mx = best.x > me.x ? 1 : -1;
+            return { mx, my: 0, jump: autoTick % 90 === 0 ? 1 : 0, attack: bd < 80 && autoTick % 12 < 2 ? 1 : 0, special: 0 };
+          }
+          return { mx: 0, my: 0, jump: 0, attack: 0, special: 0 };
+        }
+        return {
+          mx: (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0),
+          my: (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0),
+          jump: keys.has('Space') ? 1 : 0,
+          attack: keys.has('KeyF') ? 1 : 0,
+          special: keys.has('KeyG') ? 1 : 0,
+        };
+      }
+
+      const client = createNetClient(wsUrl, {
+        sim,
+        name: $('name').value,
+        fighterId: $('fighter').value,
+        pollInput: poll,
+        replayHorizon: Number(params.get('horizon') ?? 2),
+      });
+      window.client = client;
+
+      client.on('welcome', (m) => log('welcome', m.clientId, m.resumed ? '(resumed)' : ''));
+      client.on('joined', (m) => log('joined room', m.code, m.spectator ? '(spectator)' : ''));
+      client.on('room_state', (m) => {
+        status(`room ${m.code} · ${m.mode} · ${m.occupancy}/${m.maxPlayers} · stage ${m.stageId}`);
+        log('room_state', m.mode, 'players', m.players.map((p) => `${p.name}:${p.fighterId}${p.ready ? '✓' : ''}`).join(' '));
+      });
+      client.on('match_start', (m) => log('match_start seed', m.seed, 'slots', m.slots.map((s) => `${s.slot}:${s.fighterId}`).join(' ')));
+      client.on('events', (b) => {
+        for (const ev of b.ev) if (ev.type !== 'countdown') log('event', ev.type, JSON.stringify({ slot: ev.slot, attacker: ev.attacker, target: ev.target, winner: ev.winner }));
+      });
+      client.on('match_end', (m) => log('match_end winner', m.winner, 'stocks', m.slots.map((s) => s.stocks).join(',')));
+      client.on('error', (m) => log('ERROR', m.code, m.message));
+      client.on('resync', () => log('resync requested'));
+      client.on('close', (m) => log('socket closed', m.code, m.reason || ''));
+
+      $('create').onclick = async () => {
+        await client.connect();
+        client.setFighter($('fighter').value);
+        await client.createRoom({ name: $('name').value, fighterId: $('fighter').value });
+      };
+      $('join').onclick = async () => {
+        await client.connect();
+        client.setFighter($('fighter').value);
+        try {
+          await client.joinRoom($('code').value, { name: $('name').value, fighterId: $('fighter').value });
+        } catch (err) {
+          log('join refused:', err.code || '', err.message);
+        }
+      };
+      $('start').onclick = () => {
+        client.setStage($('stage').value);
+        client.startMatch();
+      };
+      $('rematch').onclick = () => client.rematch();
+      $('auto').onchange = (e) => (autopilot = e.target.checked);
+      if (params.get('auto')) {
+        autopilot = true;
+        $('auto').checked = true;
+      }
+
+      const cv = $('cv');
+      const ctx2d = cv.getContext('2d');
+      let last = performance.now();
+      function frame(now) {
+        const dt = now - last;
+        last = now;
+        client.update(dt);
+        const s = client.sample();
+        if (s && $('show').checked) {
+          const stage = STAGES[client.state().match ? client.state().match.stageId : 'plains'];
+          const view = stage.view;
+          const sx = cv.width / (view.maxX - view.minX);
+          const sy = cv.height / (view.maxY - view.minY);
+          const tx = (x) => (x - view.minX) * sx;
+          const ty = (y) => (view.maxY - y) * sy;
+          ctx2d.fillStyle = '#05060f';
+          ctx2d.fillRect(0, 0, cv.width, cv.height);
+          ctx2d.fillStyle = '#2c3158';
+          for (const p of stage.platforms) ctx2d.fillRect(tx(p.x), ty(p.y + p.h), p.w * sx, Math.max(2, p.h * sy));
+          const colors = ['#ff5a4e', '#4e8bff', '#ffd43b', '#51d88a', '#b36bff', '#ff9f43', '#2ee6d6', '#ff6bd6'];
+          for (const slot of s.slots) {
+            if (!slot || slot.eliminated) continue;
+            ctx2d.fillStyle = colors[slot.slot % 8];
+            ctx2d.fillRect(tx(slot.x) - 6, ty(slot.y) - 22, 12, 22);
+            ctx2d.fillStyle = '#fff';
+            ctx2d.fillText(`${slot.slot}${slot.isLocal ? '*' : ''} ${Math.round(slot.health)}% x${slot.stocks}`, tx(slot.x) - 16, ty(slot.y) - 26);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      window.__netcheck = { client, log };
+    </script>
+  </body>
+</html>
