@@ -97,10 +97,13 @@ export function createProps({ tintOverride = null } = {}) {
       rectAt(alphaLayer, x, y, 12 * k, 0, 16 * k, 24 * k, rot, c(0x8d99ae), 1);
       rectAt(addLayer, x, y, 12 * k, 5 * k, 14 * k, 4 * k, rot, c(0xffffff), 0.35);
     } else if (kind === 'blaster') {
-      rect(alphaLayer, x, y, 24 * k, 11 * k, 0, c(0x2b2f3d), 1);
-      rect(alphaLayer, x + 11 * k, y + 2 * k, 14 * k, 5 * k, 0, c(0x7df9ff), 1);
-      rect(alphaLayer, x - 5 * k, y - 7 * k, 7 * k, 9 * k, 0, c(0x1a1c26), 1);
-      addLayer.immediate(x + 15 * k, y + 2 * k, 10 * k, 10 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.7, SHAPE.SOFT);
+      // The blaster was the least distinct of the five in the single-tint capture, so the
+      // silhouette is a clear gun: long barrel, deep grip, and a stock notch at the back.
+      rect(alphaLayer, x, y, 26 * k, 12 * k, 0, c(0x2b2f3d), 1);
+      rect(alphaLayer, x + 15 * k, y + 3 * k, 18 * k, 6 * k, 0, c(0x7df9ff), 1);
+      rect(alphaLayer, x - 4 * k, y - 9 * k, 8 * k, 12 * k, 0, c(0x1a1c26), 1);
+      rect(alphaLayer, x - 15 * k, y + 1 * k, 8 * k, 7 * k, 0, c(0x1a1c26), 1);
+      addLayer.immediate(x + 22 * k, y + 3 * k, 10 * k, 10 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.7, SHAPE.SOFT);
     } else {
       // Bomb: the fuse is the readable part. Its length follows the remaining fuse and the
       // tip blinks faster as it runs down, so a player can time the blast off the icon.
