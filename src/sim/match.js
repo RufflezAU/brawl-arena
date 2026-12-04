@@ -290,23 +290,30 @@ function updateSlot(state, stage, s, inp, live) {
     }
   }
 
-  // ---- drop through a one-way ledge, or fast fall ----
-  // `jumped` counts as airborne here: the reference has already cleared `f.g` by this point.
-  let fastFall = false;
-  if (aimDown) {
-    if (s.onGround && !jumped) {
-      const p = groundPlatform(stage, s);
-      if (p && p.oneWay) s.dropTicks = TUNING.dropThroughTicks;
-    } else if (s.vy < 0) {
-      fastFall = true;
-    }
-  }
-
   // ---- attacks ----
   if (s.heldItem === 'blaster') {
     if (attack && s.cooldownTicks === 0) fireBlaster(state, s, f);
   } else if (!locked(s) && s.attackBufferTicks > 0 && s.cooldownTicks === 0) {
     startAttack(state, s, f, aimUp, aimDown);
+  }
+
+  // ---- drop through a one-way ledge, or fast fall ----
+  // `jumped` counts as airborne here: the reference has already cleared `f.g` by this point.
+  // TUNED: the reference sets `f.drop = 12` on any grounded Down press, so with every platform
+  // one-way a grounded Down+Attack dropped the fighter through the floor instead of performing
+  // the down sweep. A down-aimed attack owns the grounded Down press while it starts and while
+  // its startup and active windows run; Down alone, and Down held once the attack is over,
+  // still drop exactly as the reference does.
+  let fastFall = false;
+  if (aimDown) {
+    if (s.onGround && !jumped) {
+      if (!downAttackHolds(s, f)) {
+        const p = groundPlatform(stage, s);
+        if (p && p.oneWay) s.dropTicks = TUNING.dropThroughTicks;
+      }
+    } else if (s.vy < 0) {
+      fastFall = true;
+    }
   }
 
   const swinging = s.action === 'attack_forward' || s.action === 'attack_up' || s.action === 'attack_down';
@@ -331,6 +338,21 @@ function updateSlot(state, stage, s, inp, live) {
 function locked(s) {
   if (s.actionTotal <= 0) return false;
   return TUNING.attackNeedsActionEnd ? true : s.actionTick < s.actionTotal - 1;
+}
+
+/**
+ * Whether a down-aimed attack currently owns the grounded Down press, so that Down+Attack
+ * performs the down sweep instead of dropping through the platform. See the drop block in
+ * `updateSlot` for why this is not the reference's behaviour.
+ */
+function downAttackHolds(s, f) {
+  if (s.action === 'attack_down' && s.move === 'down') {
+    const move = f.moves.down;
+    return s.actionTick < move.startup + move.active;
+  }
+  // TUNED: an item attack started with down aim holds the press for its whole action, so
+  // aiming a blaster down from the ground fires instead of dropping out of the stage.
+  return (s.action === 'item_fire' || s.action === 'item_throw') && s.actionTick < s.actionTotal;
 }
 
 function advanceAction(s) {
