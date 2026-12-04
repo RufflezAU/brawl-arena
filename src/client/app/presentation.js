@@ -2,6 +2,8 @@
 // the camera, the HUD and the event -> cue mapping. Both match controllers (offline and online)
 // use this, so a cue can never differ between them.
 
+import { createProps } from './props.js';
+
 const RESULT_DELAY = 1.6; // seconds of presentation time between match_end and the results screen
 
 export function createPresentation({ mods, ctx, settings, render, scene, audio, hud, ui, stageData, slotInfos, localSlot }) {
@@ -22,6 +24,8 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
   else if (camera.setAspect) camera.setAspect(size.cssW / Math.max(1, size.cssH));
 
   const fx = mods.createFx(ctx);
+  // Item and projectile visuals are unowned in the contract; shell draws them unless fx claims them.
+  const props = fx.ownsProps === true ? null : createProps(ctx);
   if (fx.setStage) fx.setStage(stageData);
   if (hud.setStage) hud.setStage(stageData);
   if (hud.hideResults) hud.hideResults();
@@ -125,6 +129,7 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
 
     if (fx.frame) fx.frame(view, dt);
     else fx.update(dt);
+    if (props) props.update(view);
     if (fx.takeImpulse) {
       const im = fx.takeImpulse();
       if (im && im.any) camera.impulse(im.dx, im.dy, im.mag);
@@ -181,6 +186,7 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
     for (const rig of fighters) rig.dispose?.();
     stage.dispose?.();
     fx.dispose?.();
+    if (props) props.dispose();
     if (hud.clear) hud.clear();
     if (audio.stopMusic) audio.stopMusic();
     ctx.onImpulse = null;
