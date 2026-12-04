@@ -16,7 +16,7 @@ Every result below is labelled **measured** (produced by the command shown, on t
 
 ## 1. Simulation rules, replay and reference fidelity
 
-Command (all suites, 75 tests):
+Command (all suites, 84 tests):
 
 ```
 node --test "tests/*.test.mjs"
@@ -26,7 +26,7 @@ node --test "tests/*.test.mjs"
 combination with `Cannot find module 'D:\Projects\Brawl\tests'`; the glob form above works.
 Reported to `shell` (owner of `package.json`).
 
-Result: **75 pass, 0 fail** (measured, 0.5 s).
+Result: **84 pass, 0 fail** (measured, 0.6 s).
 
 | Suite | File | Covers |
 | --- | --- | --- |
@@ -38,6 +38,8 @@ Result: **75 pass, 0 fail** (measured, 0.5 s).
 | Reference fidelity | `tests/data-fidelity.test.mjs` | fighter stats, move damage/angles/knockback constants, hitbox rects, all seven stages (rects, blast zones, view rects, spawns), items, global tuning, tuning mirrors, pure-data exports, spawns with ground under them, no solid body burying a fighter |
 | Reference provenance | `tests/data-provenance.test.mjs` | every `// ref` citation in `src/sim/data/**` points at identifiers and literals that exist in `Brawl_Arena_Online.html` (131 citations, 97 verbatim) |
 | Input | `tests/input.test.mjs` | tap latching, held edges, aim from the up/down bindings, default keyboard and pad bindings, blur/hidden-tab/pad-disconnect clearing, remap, UI actions kept out of the sim frame |
+| Solid-collision branch | `tests/sim-solid-branch.test.mjs` | direct coverage of `oneWay: false` with a synthetic stage: side push-out, head bonk, landing on a solid top, no drop-through |
+| Grounded Down+Attack | `tests/down-attack.test.mjs` | the down sweep stays on the platform and lands; Down alone still drops through and costs the stock from the main ground; Down held past the sweep drops again; a blaster aimed down from the ground fires without dropping |
 
 ### Movement and attack timings against the reference prototype (measured)
 
@@ -69,6 +71,23 @@ equality (1e-9).
   always `[startup, startup+active)`) rather than reference equality.
 - `moves.special.recovery` is 6, not the reference's 0 (`data`'s #73) — asserted as a documented
   deviation; `special_release` is observable for exactly those 6 ticks (measured).
+
+### Documented deviations from the reference
+
+The prompt asks for the prototype values as the first tuning pass, so these are deliberate and each
+carries a `// TUNED:` line in the data or the sim. Everything else is asserted equal to the
+reference.
+
+| # | Deviation | Reference | Shipped | Why |
+| --- | --- | --- | --- | --- |
+| 1 | Bruno's attack timings | 4 / 6 / 6 | forward 12 / 6 / 16, up 10 / 6 / 14, down 13 / 6 / 17 (cooldown 34 / 30 / 36) | a readable windup and a punishable whiff (coordinator #45, `data` #51) |
+| 2 | Zip's attack timings | 4 / 6 / 6 | forward 3 / 4 / 4, up 3 / 4 / 4, down 4 / 4 / 5 | quick attacks with a smaller payoff (coordinator #45) |
+| 3 | `moves.special.recovery` | 0 | 6 | the release pose and cue need ticks to land on (`data` #73) |
+| 4 | Grounded Down + Attack | drops through any platform | performs the down sweep and stays on the platform | with every platform one-way the reference's own sweep is impossible on the ground (coordinator #127, `simcore` #131) |
+| 5 | Grounded Down + item attack | drops through | suppressed for `item_fire` / `item_throw` as well | a blaster aimed down from the ground would otherwise fire once and fall out of the stage (coordinator #132) |
+
+Deviations 4 and 5 are covered by `tests/down-attack.test.mjs`; 1–3 by
+`tests/data-fidelity.test.mjs` and `tests/combat.test.mjs`.
 
 ### Damage, knockback and hitstun (measured)
 
@@ -295,13 +314,17 @@ Each row is the same scene and seed, 8 s warm-up, 15 s window.
 
 ## Findings reported to their owners
 
-1. **`ui` / `shell`** — in an online room, "Choose stage" opens the offline picker and its
-   START FIGHT starts a **local practice match** while the room stays in the lobby, so the host
-   cannot select the stage through the UI (the prompt asks for lobby host stage selection).
-   `net.setStage(id)` works and both sessions rendered the new stage.
+1. **`ui` / `shell`** — in an online room, "Choose stage" opened the offline picker and its
+   START FIGHT started a **local practice match** while the room stayed in the lobby, so the host
+   could not select the stage through the UI. **Fixed by `ui` (#160) and re-verified by me** on the
+   rebuilt production build: after **Create private room** the three practice buttons are disabled
+   and the room panel's **Choose stage** opens a picker titled "Stage (host picks)" with no
+   START FIGHT; clicking **Neon City XL** returns to the lobby with
+   `net.state().stageId === 'neon'` and `matchActive === false`.
 2. **`shell`** — `settings.graphics.shadows` enables the shadow map but no light casts shadows, so
    the toggle has no visible effect while costing ~11 draw calls and raising p95 from 8.4 to
-   12.5 ms. `measureShadows` reports the real cost (+0.592 ms/frame at 1024).
+   12.5 ms. `measureShadows` reports the real cost (+0.592 ms/frame at 1024). The coordinator ruled
+   in #156 that the setting must be wired to a real caster and keep its measured price.
 3. **`shell`** — switching quality tier causes a one-off ~1.0 s frame (measured on the `medium`
    switch).
 4. **`shell`** — `npm test` as written (`node --test tests/`) fails on this Node/Windows
@@ -311,6 +334,23 @@ Each row is the same scene and seed, 8 s warm-up, 15 s window.
    `measureShadows` with `customProgramCacheKey is not a function`.
 
 ## Limitations
+
+- **Jump height, not walls, bounds under-stage recovery** (measured by `simcore`, #114): with every
+  platform one-way a fighter 20 px below Battle Plains' main body underside rises straight through
+  it with two aerial jumps and lands on top (`landed on p0 at y=-400 after 2 jumps, apex -317`).
+  One aerial jump from 20 px below is not enough (a jump gives ~98 px of rise, clearing a 120 px
+  body needs ~140 px) and 180 px below with two jumps is not enough either (~196 px against ~300 px);
+  both lose the stock at the blast line. The reference behaves the same way because its platforms
+  are one-way too, so this is a known limitation rather than a defect.
+- **Down on the main floor is lethal** (measured): holding Down on the main ground drops the
+  fighter out of the stage (`lost a stock at tick 32`). That is exactly what the reference does
+  (`if(i.d&&f.g)f.drop=12` with the landing test skipped while `drop > 0`), and deviations 4 and 5
+  above keep the down sweep and a down-aimed item attack usable on the ground.
+- **Not observed by anyone on this machine** (from `verify-client`'s #149): a real focus loss
+  (headless Chromium never blurred the tab, so the blur check used a synthetic `Event('blur')`); a
+  physical gamepad (`navigator.getGamepads` stubbed); an individual lip check for Sky Towers,
+  Floating Isles and Citadel XL (they share the generator verified on the other four arenas); and
+  fx's own fuse-length / blink-rate and `charge01` projectile-size figures.
 
 - The input suite drives the real module through a stubbed environment (fake window/document, a
   stubbed Gamepad API). A physical pad and a real browser focus loss are **inferred** from the

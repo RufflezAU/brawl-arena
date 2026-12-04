@@ -84,6 +84,15 @@ until the match ends, and **Rematch (ask the room)** starts the next one.
 The dev server proxies the room socket for you (`/room` → `localhost:8787`), so `npm run dev` plus
 `node server/index.js` also works.
 
+## Asset sources
+
+Every mesh, material, animation, effect and sound is generated in code at run time — there are no
+downloaded or authored binary assets in the repository. Geometry is built from primitives and the
+stage data, materials are created in `src/client/render/materials.js`, effects are pooled quads,
+and all audio is synthesised with the Web Audio API (cues are pre-rendered into buffers before the
+first play gesture, music is sequenced live). The only third-party code is the pinned `three`
+runtime and its bundled addons.
+
 ## Tests
 
 ```
