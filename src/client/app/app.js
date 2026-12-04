@@ -111,7 +111,7 @@ export async function createApp(dom) {
   };
 
   let net = null;
-  if (mods.createNetClient) {
+  if (!import.meta.env.OFFLINE_EXPORT && mods.createNetClient) {
     try {
       // The net client polls input once per simulation tick it runs, so it consumes the latch.
       net = mods.createNetClient(roomUrl(), { sim: mods.sim, pollInput: () => latch.consume(), settings });
@@ -324,7 +324,7 @@ export async function createApp(dom) {
       latch.poll();
       // `ui` owns the menu / mute / rematch keys; drain input's edge latch so it cannot fire late.
       if (input.pollUi) input.pollUi();
-      if (active === online) online.frame(dt);
+      if (online && active === online) online.frame(dt);
       else if (active === offline) offline.frame(dt, alpha);
       else {
         if (lobbyStage) lobbyStage.update(dt, time);
@@ -352,7 +352,7 @@ export async function createApp(dom) {
     startMatch: startOffline,
     startOnline,
     pause, resume, restart, quit, setPracticeOverlay,
-    get match() { return active === online ? online : offline; },
+    get match() { return active || offline; },
     get presentation() { return active ? active.presentation : null; },
     get matchActive() { return !!active; },
     perf() {

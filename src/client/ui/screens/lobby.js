@@ -81,7 +81,7 @@ export function createLobby(app) {
         el('div', { class: 'bui-row bui-row--between' },
           el('div', null,
             el('h1', { class: 'bui-title', text: 'BRAWL ARENA' }),
-            el('div', { class: 'bui-sub', text: 'Online platform fighter' }),
+            el('div', { class: 'bui-sub', text: readNet(app.api, data).available ? 'Online platform fighter' : 'Platform fighter' }),
           ),
           el('div', { class: 'bui-status' }, offline
             ? [el('span', { class: 'bui-dot bui-dot--ok' }), el('span', { text: 'Practice ready' })]
@@ -125,6 +125,9 @@ function legendRows(app) {
 
 function onlinePanel(app, data) {
   const net = readNet(app.api, data);
+  if (!net.available) {
+    return [el('div', { class: 'bui-note', text: 'Online rooms are available through the hosted game.' })];
+  }
   const status = statusLabel(net);
   const s = app.settings();
   const out = [];

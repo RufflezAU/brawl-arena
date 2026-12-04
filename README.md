@@ -31,8 +31,15 @@ npm run build
 npm run preview        # http://127.0.0.1:4173/
 ```
 
-Practice needs no account and no online service. The built game also runs straight from disk with
-no server at all — open `dist/index.html` in a browser.
+### Share a single offline HTML file
+
+```sh
+npm run export
+```
+
+Send `dist-offline/Brawl_Arena_Offline.html`. Your friend can save it and double-click it to play
+against CPU opponents in a browser with WebGL 2. The file includes the game code, graphics and audio.
+Playing needs no internet connection or installation. Online rooms are available through the hosted game.
 
 ### Controls
 
