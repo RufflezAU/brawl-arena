@@ -67,6 +67,12 @@ export function createSettings() {
   } catch {
     storageOk = false;
   }
+  // `graphics.shadows` was removed after measuring that it changes no pixels on the baked stages
+  // (#169); drop the key a browser may still have stored so the schema stays what it says.
+  if (state.graphics && 'shadows' in state.graphics) {
+    delete state.graphics.shadows;
+    persist();
+  }
 
   function persist() {
     try {
