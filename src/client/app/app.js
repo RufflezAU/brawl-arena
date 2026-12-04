@@ -140,6 +140,21 @@ export async function createApp(dom) {
   let lobbyStage = null;
   let time = 0;
 
+  /** Connection plate: hidden for offline practice, live room state while an online match runs. */
+  function syncConnection() {
+    if (!hud.setConnection) return;
+    if (active !== online || !net) { hud.setConnection(null); return; }
+    const s = net.state();
+    hud.setConnection({
+      state: s.connected ? 'online' : 'offline',
+      room: s.roomCode || null,
+      ping: s.rttMs ?? null,
+    });
+  }
+  if (net && net.on) {
+    for (const ev of ['room_state', 'snap', 'resync', 'close', 'error', 'joined', 'left']) net.on(ev, syncConnection);
+  }
+
   function aspect() {
     const s = render.size;
     return s.cssW / Math.max(1, s.cssH);
@@ -169,6 +184,7 @@ export async function createApp(dom) {
     offline.build();
     active = offline;
     loop.setPaused(false);
+    syncConnection();
     ui.hide();
     assets.warm(scene.scene, scene.camera); // compile every program before the countdown
   }
@@ -180,6 +196,7 @@ export async function createApp(dom) {
     if (!online.build(msg)) return;
     active = online;
     loop.setPaused(false);
+    syncConnection();
     ui.hide();
     assets.warm(scene.scene, scene.camera);
   }
@@ -210,6 +227,7 @@ export async function createApp(dom) {
     const wasOnline = active === online;
     if (active) { active.teardown(); active = null; }
     loop.setPaused(false);
+    syncConnection();
     if (wasOnline && net && net.leaveRoom) { try { net.leaveRoom(); } catch { /* room already gone */ } }
     showLobbyBackdrop();
     if (d && d.to && d.to !== 'lobby') ui.show(d.to, d);
