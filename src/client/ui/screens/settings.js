@@ -117,13 +117,6 @@ function graphicsTab({ app, syncers }) {
       get: () => app.settings().graphics.pixelRatioCap,
       set: (v) => app.set({ graphics: { pixelRatioCap: v } }),
     }), 'Caps the drawing buffer on high-DPI screens.'),
-    field('Dynamic shadows', toggle({
-      app,
-      syncers,
-      label: 'Shadows',
-      get: () => app.settings().graphics.shadows,
-      set: (v) => app.set({ graphics: { shadows: v } }),
-    })),
     field('Bloom', toggle({
       app,
       syncers,

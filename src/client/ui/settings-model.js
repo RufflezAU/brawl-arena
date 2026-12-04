@@ -5,7 +5,7 @@ const STORAGE_KEY = 'brawl.settings.v1';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   profile: { name: '' },
-  graphics: { tier: 'auto', pixelRatioCap: 2, shadows: false, bloom: true },
+  graphics: { tier: 'auto', pixelRatioCap: 2, bloom: true },
   audio: { music: 0.6, sfx: 0.8, muted: false },
   accessibility: { reducedMotion: null, screenShake: true, flashes: true },
   last: { fighterId: null, stageId: null, stocks: 3, botLevel: 2 },
