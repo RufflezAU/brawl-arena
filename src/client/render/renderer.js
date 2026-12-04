@@ -56,7 +56,9 @@ export function createRenderer(canvas, settings) {
 
   function setTier(next) {
     tier = next;
-    renderer.shadowMap.enabled = !!tier.shadows;
+    // `renderer.shadowMap.enabled` is owned by the app: lighting decides whether a real caster
+    // can exist (a baked, unlit stage cannot receive), and enabling the map without one would
+    // only cost frame time.
     post.setTier(tier);
     return applyBuffer();
   }

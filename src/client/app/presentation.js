@@ -38,6 +38,27 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
   if (audio.startMusic) audio.startMusic(stageData.id);
   ctx.onImpulse = (dx, dy, mag) => camera.impulse(dx, dy, mag);
 
+  /** Dynamic shadows are a real caster when the tier asks for them, and nothing otherwise. */
+  const isLit = (m) => !!(m && (m.isMeshToonMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial));
+  function applyShadows() {
+    if (!ctx.lighting || !ctx.lighting.setShadows) return;
+    const want = !!ctx.quality.shadows;
+    // A baked, unlit stage cannot receive a shadow, so enabling the map would only cost frame
+    // time. The setting then stays off and `shadowsUnsupported` says why.
+    let litReceiver = false;
+    stage.group.traverse((o) => {
+      if (!o.isMesh || litReceiver) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (isLit(m)) litReceiver = true;
+    });
+    ctx.lighting.shadowsUnsupported = want && !litReceiver;
+    ctx.lighting.setShadows(want && litReceiver, {
+      bounds: stageData.view,
+      casters: fighters.map((f) => f.group),
+      receivers: [stage.group],
+    });
+  }
+  applyShadows();
+
   let time = 0;
   let resultTimer = -1;
   let onResults = null;
@@ -179,6 +200,7 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
   }
 
   function teardown() {
+    if (ctx.lighting && ctx.lighting.setShadows) ctx.lighting.setShadows(false, {});
     for (const rig of fighters) rig.dispose?.();
     stage.dispose?.();
     fx.dispose?.();
@@ -190,7 +212,7 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
 
   return {
     stageData, stage, camera, fx, fighters, tags, colors, localSlot, stats,
-    drain, frame, results, teardown,
+    drain, frame, results, teardown, applyShadows,
     set onResults(fn) { onResults = fn; },
     setViewport(w, h) {
       if (camera.setViewport) camera.setViewport(w, h);

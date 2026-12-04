@@ -37,6 +37,7 @@ export function createLighting(scene, tier) {
 
   let theme = { ...DEFAULT_THEME };
   let blob = null;
+  let shadowsEnabled = false;
 
   function setTheme(next) {
     theme = { ...DEFAULT_THEME, ...(next || {}) };
@@ -110,6 +111,53 @@ export function createLighting(scene, tier) {
     material.name = 'blob-shadow';
     blob = { texture, material };
     return blob;
+  }
+
+  /**
+   * Runtime dynamic shadows. `on` makes the key light a real caster: the shadow camera is fitted
+   * to `bounds` and `casters` / `receivers` are flagged, so the setting draws something instead
+   * of only paying for a shadow map. Off by default; `measureShadows` reports the price.
+   * opts: { bounds:{minX,maxX,minY,maxY}, casters:[Object3D], receivers:[Object3D], mapSize }
+   */
+  function setShadows(on, opts = {}) {
+    const { bounds = null, casters = [], receivers = [], mapSize = 1024 } = opts;
+    shadowsEnabled = !!on;
+    key.castShadow = !!on;
+    if (!on) {
+      for (const root of [...casters, ...receivers]) {
+        root.traverse((o) => {
+          if (!o.isMesh) return;
+          o.castShadow = false;
+          o.receiveShadow = false;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m) m.needsUpdate = true;
+        });
+      }
+      if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+      return;
+    }
+    const b = bounds || { minX: 0, maxX: 960, minY: -540, maxY: 0 };
+    const cx = (b.minX + b.maxX) / 2;
+    const cy = (b.minY + b.maxY) / 2;
+    const half = Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 80;
+    key.shadow.mapSize.set(mapSize, mapSize);
+    const sc = key.shadow.camera;
+    sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half;
+    sc.near = 100; sc.far = 3000;
+    sc.updateProjectionMatrix();
+    key.position.set(cx + 500, cy + 820, 780);
+    key.target.position.set(cx, cy, 0);
+    key.target.updateMatrixWorld();
+    key.shadow.bias = -0.002;
+    key.shadow.normalBias = 0.5;
+    for (const root of casters) root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+    for (const root of receivers) root.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+    // Toggling shadowMap.enabled changes the program defines, so existing materials recompile.
+    for (const root of [...casters, ...receivers]) {
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m) m.needsUpdate = true;
+      });
+    }
   }
 
   /**
@@ -193,9 +241,11 @@ export function createLighting(scene, tier) {
   return {
     key, fill, rim,
     get theme() { return theme; },
+    get shadowsEnabled() { return shadowsEnabled; },
     setTheme,
     bakeShading,
     blobShadow,
+    setShadows,
     measureShadows,
     maxLitLuminance: BLOOM_THRESHOLD,
     dispose,

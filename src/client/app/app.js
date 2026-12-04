@@ -162,6 +162,12 @@ export async function createApp(dom) {
     return s.cssW / Math.max(1, s.cssH);
   }
 
+  /** The shadow map only exists when lighting actually has a caster that can be seen. */
+  function syncShadowMap() {
+    const on = !!(ctx.lighting && ctx.lighting.shadowsEnabled);
+    if (render.renderer.shadowMap.enabled !== on) render.renderer.shadowMap.enabled = on;
+  }
+
   function clearLobbyBackdrop() {
     if (lobbyStage) { lobbyStage.dispose?.(); lobbyStage = null; }
   }
@@ -186,6 +192,7 @@ export async function createApp(dom) {
     offline.build();
     active = offline;
     loop.setPaused(false);
+    syncShadowMap();
     syncConnection();
     ui.hide();
     assets.warm(scene.scene, scene.camera); // compile every program before the countdown
@@ -198,6 +205,7 @@ export async function createApp(dom) {
     if (!online.build(msg)) return;
     active = online;
     loop.setPaused(false);
+    syncShadowMap();
     syncConnection();
     ui.hide();
     assets.warm(scene.scene, scene.camera);
@@ -229,6 +237,7 @@ export async function createApp(dom) {
     const wasOnline = active === online;
     if (active) { active.teardown(); active = null; }
     loop.setPaused(false);
+    syncShadowMap();
     syncConnection();
     if (wasOnline && net && net.leaveRoom) { try { net.leaveRoom(); } catch { /* room already gone */ } }
     showLobbyBackdrop();
@@ -280,7 +289,17 @@ export async function createApp(dom) {
   settings.onChange((state, changed) => {
     if (changed.some((k) => k.startsWith('graphics'))) {
       render.setTier(resolveTier(state, render.gpu));
-      if (active) active.setViewport(render.size.cssW, render.size.cssH);
+      if (active) {
+        active.setViewport(render.size.cssW, render.size.cssH);
+        if (active.presentation && active.presentation.applyShadows) active.presentation.applyShadows();
+      }
+      syncShadowMap();
+      // A tier change rebuilds the composer and can flip shadow defines, so the new programs are
+      // compiled off the critical path and then pushed through one real frame. Without this a
+      // switch costs a ~1 s frame in the middle of a match (qa #155).
+      const warm = () => assets.warm(scene.scene, scene.camera);
+      if (render.renderer.compileAsync) render.renderer.compileAsync(scene.scene, scene.camera).then(warm, warm);
+      else warm();
     }
     if (changed.some((k) => k.startsWith('accessibility')) && active && active.camera && active.camera.setReducedMotion) {
       active.camera.setReducedMotion(!!state.accessibility.reducedMotion);
