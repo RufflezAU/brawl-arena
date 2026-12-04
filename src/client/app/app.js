@@ -8,6 +8,7 @@ import { createLoop } from './loop.js';
 import { createInputLatch } from './latch.js';
 import { createOfflineMatch } from './match.js';
 import { createOnlineMatch } from './netmatch.js';
+import { bridgeNet } from './netbridge.js';
 import { createRenderer } from '../render/renderer.js';
 import { createScene } from '../render/scene.js';
 import { createLighting } from '../render/lighting.js';
@@ -115,12 +116,16 @@ export async function createApp(dom) {
     } catch (err) { console.warn('[shell] net client unavailable:', err); }
   }
 
+  // `ui` reads room state and subscribes to net events through this bridged handle; shell's own
+  // match wiring keeps using the raw client.
+  const netApi = net ? bridgeNet(net) : null;
+
   const api = {
     settings,
     data: mods.data,
     audio,
     input,
-    net,
+    net: netApi,
     bindings: () => (input.bindings ? input.bindings() : null),
     preview: { buildFighter: mods.buildFighter, poseFor: mods.poseFor },
     buildFighter: mods.buildFighter,
