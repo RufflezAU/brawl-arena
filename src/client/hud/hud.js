@@ -623,10 +623,12 @@ export function createHud(root, ctx = {}) {
     const platforms = stageData.platforms || [];
     for (const p of platforms) {
       const px = toX(num(p.x));
-      const py = toY(num(p.y));
+      const py = toY(num(p.y) + num(p.h, 12));
       const pw = Math.max(2, num(p.w) * k);
-      const ph = p.oneWay ? 2 : Math.max(2, num(p.h, 12) * ky);
-      g.fillStyle = p.oneWay ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.85)';
+      // Thickness comes from the collision rect, so a ground body stays a thick
+      // bar even when every platform is one-way; `main` only changes the tone.
+      const ph = Math.max(2, num(p.h, 12) * ky);
+      g.fillStyle = p.main ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)';
       g.fillRect(px, py, pw, ph);
     }
 
@@ -659,11 +661,16 @@ export function createHud(root, ctx = {}) {
     g.restore();
   }
 
+  /**
+   * Connection plate geometry and text. The rect is always derived here from
+   * the measured label, so a caller only has to pass `{ state, label?, color?,
+   * room?, ping? }` — `shell` cannot build a rect, and does not need to.
+   */
   function connectionInfo() {
     if (!connection) return null;
     const r = connectionRect();
     const state = String(connection.state || 'offline');
-    const label =
+    const derived =
       state === 'online'
         ? `ONLINE${connection.room ? ` · ${connection.room}` : ''}${connection.ping != null ? ` · ${Math.round(connection.ping)} ms` : ''}`
         : state === 'reconnecting'
@@ -673,9 +680,11 @@ export function createHud(root, ctx = {}) {
             : state === 'error'
               ? 'CONNECTION LOST'
               : 'OFFLINE';
-    const color =
+    const label = typeof connection.label === 'string' && connection.label ? connection.label : derived;
+    const derivedColor =
       state === 'online' ? UI.ok : state === 'offline' ? UI.dim : state === 'error' ? UI.danger : UI.warn;
-    const w = Math.min(r.w, measureText(g, label, 11, 800) + 30);
+    const color = typeof connection.color === 'string' && connection.color ? connection.color : derivedColor;
+    const w = Math.min(Math.max(60, vw - 24), measureText(g, label, 11, 800) + 30);
     return { rect: { x: r.x, y: r.y, w, h: r.h }, label, state, color };
   }
 
