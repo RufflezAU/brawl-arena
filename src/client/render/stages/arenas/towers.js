@@ -111,15 +111,15 @@ export function buildTowers(stageData, ctx) {
   {
     const b = kit.builder('arena', { amb: 0.9, key: 0.2, fill: 0.08 });
     for (const p of plats) {
-      if (p.oneWay) continue;
+      if (p.h <= 24) continue;
       const top = p.y + p.h, cols = Math.max(2, Math.floor(p.w / 56));
       for (let c = 0; c < cols; c++) {
         const wx = p.x + 18 + c * ((p.w - 36) / Math.max(1, cols - 1)) - 7;
-        b.rect(wx, top - 46, wx + 14, top - 22, -2.4, '#ffd98a', { flat: true });
-        b.rect(wx - 2, top - 48, wx + 16, top - 46, -2.3, '#23113f', { flat: true });
+        b.rect(wx, top - 46, wx + 14, top - 22, -2.4, '#ffd98a', { flat: true, alpha: 0.5 });
+        b.rect(wx - 2, top - 48, wx + 16, top - 46, -2.3, '#23113f', { flat: true, alpha: 0.5 });
       }
     }
-    kit.emit(b, 'arena', 'arena', { name: 'arena:roofwindows', sub: 3 });
+    kit.emit(b, 'arena', 'arenaBlend', { name: 'arena:roofwindows', sub: 3 });
   }
 
   // ---- foreground: chimney and antenna silhouettes in the bottom corners ------

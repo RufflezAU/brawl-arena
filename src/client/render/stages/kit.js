@@ -491,6 +491,12 @@ export function buildPlatforms(kit, look) {
     if (look.capShade) solid.rect(x0, yT - ch, x1, yT - lipH, zF + 0.2, look.capShade, { flat: true });
 
     const rest = yT - ch - yB;
+    // A one-way body with real thickness is drawn as a receding translucent mass under the
+    // lip, so a fighter rising through it stays visible and it never reads as a wall. Solid
+    // bodies and thin ledges keep an opaque body.
+    const translucent = oneWay && !thin && rest > 1.5;
+    const bodyB = translucent ? under : solid;
+    const bodyZ = translucent ? zF - 1.5 : zF + 0.35;
     if (thin && rest > 0.5) {
       // Thin one-way ledge: the rest of the rect is a plank strip, so the whole 14-unit rect
       // is drawn and it reads as a thin ledge you can rise through and drop through.
@@ -500,15 +506,13 @@ export function buildPlatforms(kit, look) {
         const nb = Math.max(2, Math.round(p.w / 60));
         for (let k = 0; k < nb; k++) {
           const bx = x0 + (p.w * (k + 0.5)) / nb;
-          solid.quad([bx - 5, yB, zB + 1], [bx + 5, yB, zB + 1], [bx + 3, yB - 16, zB - 8], [bx - 3, yB - 16, zB - 8], look.bracket, { flat: true, alpha: 0.55 });
+          solid.quad([bx - 5, yB, zB + 1], [bx + 5, yB, zB + 1], [bx + 3, yB - 16, zB - 8], [bx - 3, yB - 16, zB - 8], look.bracket, { flat: true });
         }
       }
-    } else if (oneWay && rest > 1.5) {
-      // Pass-through language: the mass under the lip is a receding translucent taper, so a
-      // fighter rising through it stays visible.
+    } else if (translucent) {
       const inset = Math.min(rest * 0.55, p.w * 0.22);
       under.taper(x0, x1, yB, yT - ch, zF - 2, zB - depth * 0.6, inset, look.under, {
-        alphaGrad: { a0: look.underAlphaTop ?? 0.6, a1: look.underAlpha ?? 0.18, y0: yT - ch, y1: yB },
+        alphaGrad: { a0: look.underAlphaTop ?? 0.5, a1: look.underAlpha ?? 0.14, y0: yT - ch, y1: yB },
         top: look.underTop ?? look.under,
       });
     } else if (!oneWay && rest > 0.5) {
@@ -517,31 +521,33 @@ export function buildPlatforms(kit, look) {
         frontOpts: { grad: { top: cols[0], bottom: cols[1], y0: yT - ch, y1: yB } },
         top: cols[0], side: cols[1],
       });
-      // Baked strata: horizontal bands inside the body, never above the lip.
-      if (look.strata && rest > 30) {
-        const n = look.strataCount ?? 3;
-        for (let k = 0; k < n; k++) {
-          const t = (k + 0.6) / (n + 0.6);
-          const sy = lerp(yT - ch, yB, t);
-          const sh = Math.max(3, rest * 0.05);
-          const inset = 6 + kit.rand() * 14;
-          solid.rect(x0 + inset, sy - sh, x1 - inset, sy, zF + 0.35, look.strata, {
-            flat: true, alpha: look.strataAlpha ?? 0.22,
-          });
-        }
+    }
+
+    // Baked strata inside the body, never above the lip (they fade with a translucent mass).
+    if (look.strata && rest > 30) {
+      const n = look.strataCount ?? 3;
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.6) / (n + 0.6);
+        const sy = lerp(yT - ch, yB, t);
+        const sh = Math.max(3, rest * 0.05);
+        const inset = (translucent ? Math.min(rest * 0.55, p.w * 0.22) * t : 0) + 6 + kit.rand() * 14;
+        if (x1 - inset - (x0 + inset) < 12) continue;
+        bodyB.rect(x0 + inset, sy - sh, x1 - inset, sy, bodyZ, look.strata, {
+          flat: true, alpha: translucent ? (look.strataAlpha ?? 0.16) : 1,
+        });
       }
     }
 
     // Baked surface detail (pebbles, rivets, bricks); never crosses the lip.
     if (look.detail) {
-      const hRest = (oneWay && thin ? 0 : p.h) - ch - 4;
+      const hRest = (thin ? 0 : p.h) - ch - 4;
       if (hRest > 6) {
         const n = Math.max(2, Math.round(p.w / (look.detailEvery ?? 46)));
         for (let k = 0; k < n; k++) {
           const sx = x0 + 8 + kit.rand() * Math.max(1, p.w - 16);
           const sy = yT - ch - 5 - kit.rand() * Math.max(1, hRest - 6);
           const sr = (look.detailSize ?? 3) * (0.6 + kit.rand() * 0.8);
-          solid.disc(sx, sy, zF + 0.4, sr, 6, look.detail, { flat: true, alpha: look.detailAlpha ?? 0.3 });
+          bodyB.disc(sx, sy, bodyZ + 0.05, sr, 6, look.detail, { flat: true, alpha: translucent ? 0.18 : 1 });
         }
       }
     }

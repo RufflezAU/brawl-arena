@@ -135,8 +135,9 @@ export function buildPlains(stageData, ctx) {
     kit.emit(b, 'near', 'deco', { name: 'near:valley', sub: 0 });
 
     // Mesa skirt: strictly inside the main platform's x extent and below its rect, so it can
-    // never be mistaken for a walkable edge.
-    if (main) {
+    // never be mistaken for a walkable edge. Only for a solid ground body: under a one-way
+    // body it would read as a foundation you cannot pass.
+    if (main && !main.oneWay) {
       const s = kit.builder('back', { amb: 0.7, key: 0.24, fill: 0.06 });
       s.taper(main.x + 6, main.x + main.w - 6, main.y - 190, main.y, -2, -40, 70, th.soil[1], {
         frontOpts: { grad: { top: th.soil[0], bottom: th.soil[1], y0: main.y, y1: main.y - 190 } },

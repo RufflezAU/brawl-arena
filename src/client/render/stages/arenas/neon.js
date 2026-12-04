@@ -112,7 +112,7 @@ export function buildNeon(stageData, ctx) {
   {
     const b = kit.builder('arena', { amb: 0.9, key: 0.2, fill: 0.08 });
     for (const p of plats) {
-      if (p.oneWay) continue;
+      if (p.h <= 24) continue;
       const top = p.y + p.h;
       const rows = Math.max(1, Math.floor((p.h - 30) / 36));
       const cols = Math.max(2, Math.floor(p.w / 44));
@@ -121,11 +121,11 @@ export function buildNeon(stageData, ctx) {
           if (kit.rand() < 0.45) continue;
           const wx = p.x + 14 + c * ((p.w - 28) / Math.max(1, cols - 1)) - 6;
           const wy = top - 30 - r * 36;
-          b.rect(wx, wy, wx + 12, wy + 16, -2.4, kit.rand() < 0.7 ? '#ffb86b' : '#49e6ff', { flat: true });
+          b.rect(wx, wy, wx + 12, wy + 16, -2.4, kit.rand() < 0.7 ? '#ffb86b' : '#49e6ff', { flat: true, alpha: 0.55 });
         }
       }
     }
-    kit.emit(b, 'arena', 'arena', { name: 'arena:rooflights', sub: 3 });
+    kit.emit(b, 'arena', 'arenaBlend', { name: 'arena:rooflights', sub: 3 });
   }
 
   // ---- rain: subtle, behind the arena plane ------------------------------------
