@@ -295,13 +295,19 @@ Each row is the same scene and seed, 8 s warm-up, 15 s window.
 ## 5. Rendered client in two engines, offline practice
 
 - **Chromium 158** (real GPU): every suite, capture, online run and offline run above.
-- **Second engine**: omp's headless WebKit (Safari 605.1.15) has **no WebGL 2** on this machine
-  (`document.createElement('canvas').getContext('webgl2')` is null), so the client stops at its
-  fatal panel with "WebGL 2 is not available in this browser." The bundle itself parses there (the
-  entry module imports cleanly and every ES2022 feature probed is supported); that engine also has
-  no `navigator.getGamepads` and no `AudioWorkletNode`. No other engine is available to this
-  harness (Edge is Chromium-based and Firefox cannot be driven here), so the rendered client is
-  verified in Chromium only.
+- **Second engine — not testable on this machine, and that is a limitation, not a pass.** The only
+  non-Chromium engine reachable from here is omp's headless WebKit (Safari 605.1.15), and it has
+  **no WebGL 2**: `document.createElement('canvas').getContext('webgl2')` is null, the client stops
+  at its boot overlay and fatal strip with "This browser cannot start WebGL 2, which Brawl Arena
+  Online needs. Try a current Chromium, Firefox or Safari with hardware acceleration enabled."
+  (read from `#boot-msg` and `#fatal`; that engine's screenshot hook reports success without
+  writing a file, so there is no capture of it), and the console carries one error,
+  "WebGL 2 is not available in this browser." The bundle itself parses there — the entry module
+  imports cleanly and every ES2022 feature probed is supported — and that engine also has no
+  `navigator.getGamepads` and no `AudioWorkletNode`. No other engine is available: this machine has
+  Chrome (Chromium) only — no Firefox, Edge or Safari is installed, and `check-browser` drives
+  Chromium alone. So the rendered client is **verified in Chromium only**; cross-engine rendering is
+  an unsupported configuration here.
 - **Offline practice**:
   - With the network cut after load (`navigator.onLine === false`, no socket): the lobby still
     offers practice, QUICK FIGHT starts a match and it plays — 178 ticks in 3 s, four slots,
