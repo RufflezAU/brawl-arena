@@ -1105,14 +1105,15 @@ export function createBot(slot, level = 5, seed = 1) {
       const dcy = tCy - myCy;
       const toward = dx >= 0 ? 1 : -1;
 
-      if (plan.kind === 'shoot') {
+      const holdingBlaster = itemKind(me.heldItem) === 'blaster' && num(me.itemAmmo, 0) > 0;
+      if (plan.kind === 'shoot' && holdingBlaster) {
         const inLine = adx > 40 && adx < plan.range * 1.6 && Math.abs(dy) < 60 && facing === toward;
         if (inLine) {
           wantAttack = true; // held fire
           if (dcy > 30) aim = MY_UP;
-          // Aiming down while standing is a drop-through in the simulation, and
-          // with every platform one-way that can drop the bot out of the stage.
-          else if (dcy < -30 && !me.onGround) aim = MY_DOWN;
+          // Safe on the ground: the simulation suppresses drop-through while a
+          // down-aimed attack is starting or running.
+          else if (dcy < -30) aim = MY_DOWN;
         }
       } else if (plan.kind === 'throw') {
         if (
@@ -1138,8 +1139,8 @@ export function createBot(slot, level = 5, seed = 1) {
         } else if (fits(wins.up, rx, ry, slack)) {
           aim = MY_UP;
           ready = true;
-        } else if (!me.onGround && fits(wins.down, rx, ry, slack)) {
-          aim = MY_DOWN; // spike a falling opponent
+        } else if (fits(wins.down, rx, ry, slack)) {
+          aim = MY_DOWN; // grounded sweep or an airborne spike
           ready = true;
         }
         const heavyOk = !plan.heavy || (me.onGround && adx < 90);
@@ -1196,6 +1197,11 @@ export function createBot(slot, level = 5, seed = 1) {
         spCd = 46;
       }
     }
+
+    // On the ground, Down is a drop-through unless an attack is starting or
+    // running, so never leave it held past the swing: with every platform
+    // one-way that would drop the bot out of the stage.
+    if (aim === MY_DOWN && me.onGround && !wantAttack && me.action !== 'attack_down') aim = 0;
 
     // Charge release needs a clean released tick, which emit() produces.
     if (wantAttack && !wantSpecial) out.attack = true;
