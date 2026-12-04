@@ -105,7 +105,7 @@ effects and music. The Node.js room server uses WebSockets for private multiplay
 ## Tests
 
 ```
-node --test "tests/*.test.mjs"
+npm test
 ```
 
 The tests cover deterministic replay, movement and combat rules, items, match rules, tuning data,

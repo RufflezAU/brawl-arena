@@ -1,7 +1,7 @@
 // Page-side scenario helpers for the QA captures.
 //
 // These run inside the game page (they read `window.__brawl`, the shell's debug handle) and are
-// loaded from the dev server, e.g. from an eval browser cell:
+// loaded from the dev server using the browser's developer console:
 //
 //   const scenes = await import('/tools/capture/scenes.mjs');
 //   await scenes.startXlScramble({ stageId: 'neon', seed: 7 });

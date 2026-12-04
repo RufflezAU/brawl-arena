@@ -19,12 +19,8 @@ Every result below is labelled **measured** (produced by the command shown, on t
 Command (all suites, 84 tests):
 
 ```
-node --test "tests/*.test.mjs"
+npm test
 ```
-
-`node --test tests/` — the form in `package.json`'s `npm test` — fails on this Node/Windows
-combination with `Cannot find module 'D:\Projects\Brawl\tests'`; the glob form above works.
-Reported to `shell` (owner of `package.json`).
 
 Result: **84 pass, 0 fail** (measured, 0.6 s).
 
@@ -326,11 +322,9 @@ in use.
   - With the network cut after load (`navigator.onLine === false`, no socket): the lobby still
     offers practice, QUICK FIGHT starts a match and it plays — 178 ticks in 3 s, four slots,
     112 draw calls.
-  - With no server at all, the production build opened from `file:///…/dist/index.html`: boot ready,
-    every module `real`, no page errors, practice playing at 151 ticks in 2.5 s.
-  - Unsupported configuration: a cold start with the network already down cannot load the page —
-    Chromium's offline emulation refuses even loopback navigation (`ERR_INTERNET_DISCONNECTED`).
-    Load first (or from `file://`), then go offline.
+  - Running `npm run export` creates `dist-offline/Brawl_Arena_Offline.html`. With Chromium already
+    offline, a copy opened directly from disk and ran a four-fighter Quick Fight with zero extra
+    requests or browser errors.
 
 ## Findings reported to their owners
 
@@ -348,8 +342,8 @@ in use.
 3. **`shell`** — switching quality tier cost a one-off ~1.0 s frame (measured 1008.6 ms on the
    `medium` switch). **Closed**: programs are warmed after the switch, and the same run now peaks at
    16.6 ms (`shell` measured 29.1 ms for a live switch).
-4. **`shell`** — `npm test` as written (`node --test tests/`) fails on this Node/Windows
-   combination; `node --test "tests/*.test.mjs"` works.
+4. **Test discovery** — the previous directory argument failed on Node 24. `npm test` now uses
+   Node's built-in test discovery.
 5. Historical, not reproducible on the current build: a build that still contained the shell's
    props layer had a mesh whose `material` slot held another Mesh, which crashed
    `measureShadows` with `customProgramCacheKey is not a function`.

@@ -1,9 +1,9 @@
 // Page-side performance harness for the QA runs.
 //
-// Loaded inside the game page (production build) and driven from a browser cell:
+// Run from the browser's developer console after the game loads:
 //
 //   const perf = await import('/tools/perf/perf.mjs');   // dev server
-//   // or inject this file's source as a blob module on the production preview
+//   // for production preview, see tools/perf/README.md
 //   const run = await perf.stress({ stageId: 'neon', seed: 7, warmupSeconds: 5, seconds: 20 });
 //
 // It never changes what is rendered: it starts matches through the shell's own `startMatch`, wraps

@@ -7,16 +7,21 @@ wraps the shell's own entry points to time them, samples `requestAnimationFrame`
 
 ## Running it
 
-Load it in the page (production build, blob module; or `import('/tools/perf/perf.mjs')` from the
-dev server) and call:
+From the repository root, run `npm install` and `npm run build`. Copy `tools/perf/perf.mjs` to
+`dist/perf.mjs`, run `npm run preview`, and open the URL printed by Vite. Once the lobby loads,
+run these commands in the browser's developer console:
 
 ```js
-await perf.setSettings({ graphics: { tier: 'high', bloom: true, shadows: false } });
+const perf = await import('/perf.mjs');
+await perf.setSettings({ graphics: { tier: 'high', bloom: true } });
 await perf.start({ stageId: 'neon', seed: 7 });          // 8 slots: one local + seven bots
 const run = await perf.measure({ warmupSeconds: 10, seconds: 20 });
 const shadows = window.__brawl.measureShadows({ frames: 60, mapSize: 1024 });
 const life = await perf.lifecycle({ cycles: 10 });      // rematch + stage changes
 ```
+
+For a quick run on `npm run dev`, import `/tools/perf/perf.mjs` instead. Use the production
+preview when comparing timings with the results below.
 
 ## Results in this folder
 

@@ -23,25 +23,19 @@ Browser captures taken for the acceptance steps, plus the page-side helpers that
 | `out/07-room-full-refusal.png` | ninth client refused by a full room | `ROOM_FULL`, "Room T2EB is full (8/8)…" |
 | `out/08-offline-practice.png` | practice with the network cut | 178 ticks in 3 s, 112 draw calls |
 
-## How they were taken
+## Reproduce a scene
 
-The dev server reloads the page whenever another worker edits a source file, so the captures use
-the **production build** (`npx vite build` → `npx vite preview --port 4174`) and inject the helpers
-as a blob module:
+From the repository root, run `npm install` and `npm run dev`. Open the URL printed by Vite.
+Once the lobby loads, run this in the browser's developer console:
 
 ```js
-// eval browser cell, Chromium on the real GPU
-const src = await Bun.file("D:/Projects/Brawl/tools/capture/scenes.mjs").text();
-await tab.run(async ({ page }, src) => {
-  await page.evaluate(async (source) => {
-    const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-    globalThis.__scenes = await import(url);
-    await globalThis.__scenes.startXlScramble({ stageId: 'citadel', seed: 31 });
-  }, src);
-}, { args: [src] });
+const scenes = await import('/tools/capture/scenes.mjs');
+await scenes.startXlScramble({ stageId: 'citadel', seed: 31 });
 ```
 
-From the dev server the same helpers load directly: `await import('/tools/capture/scenes.mjs')`.
+The captures above were taken on a production build. To reproduce one there, run `npm run build`,
+copy `tools/capture/scenes.mjs` to `dist/scenes.mjs`, and run `npm run preview`. Open the preview
+URL and use `await import('/scenes.mjs')` in place of the import above.
 
 `waitForMinZoom` reports whether the camera actually reached the floor: the floor is
 `cssWidth / (960 / stage.view.minZoom)` pixels per world unit, so it is the same 1745-unit-wide view
