@@ -65,24 +65,29 @@ export const ease = {
 
 /**
  * Key poses for one attack, placed on the simulation's own phase boundaries.
- *   0 .. startup*0.45   reach the windup silhouette (ease out: it reads early)
- *   .. startup          hold the windup, coiling a little further
- *   startup + 1         snap into contact (ease in: the swing accelerates)
- *   .. startup+active   hold the defining contact pose
- *   .. +recovery*0.5    overextend / settle — the punishable window
- *   .. total            back to guard: control returns
+ *   0 .. startup*0.45    reach the windup silhouette (ease out: it reads early)
+ *   .. startup - swing   hold the windup, coiling a little further
+ *   .. startup           swing into contact (ease in), reaching the contact pose
+ *                        exactly on the first tick the hitbox is live
+ *   .. startup+active    hold the defining contact pose
+ *   .. +recovery*0.55    overextend / settle — the punishable window
+ *   .. total             back to guard: control returns
  */
 export function attackKeys(atk, tm, rest) {
   const s = tm.startup;
   const a = tm.active;
   const r = tm.recovery;
   const total = tm.total;
-  const snap = Math.max(1, Math.min(2, a));
+  // The swing happens before the window opens, never inside it: a hit must never
+  // land while the limb is still coiled.
+  const swing = Math.max(0.5, Math.min(2, s * 0.5));
+  const coilAt = Math.max(0, s - swing);
+  const windAt = Math.min(Math.max(0.8, s * 0.45), coilAt);
   return [
     { at: 0, pose: atk.entry || atk.windup },
-    { at: Math.max(0.8, s * 0.45), pose: atk.windup, ease: ease.out },
-    { at: s, pose: push(atk.windup, atk.coil || { lean: -0.05, x: -1 }), ease: ease.lin },
-    { at: s + snap, pose: atk.contact, ease: ease.in },
+    { at: windAt, pose: atk.windup, ease: ease.out },
+    { at: coilAt, pose: push(atk.windup, atk.coil || { lean: -0.05, x: -1 }), ease: ease.lin },
+    { at: s, pose: atk.contact, ease: ease.in },
     { at: s + a, pose: push(atk.contact, atk.follow || { x: 1, lean: 0.04 }), ease: ease.out },
     { at: s + a + Math.max(1, r * 0.55), pose: atk.recover, ease: ease.out },
     { at: total, pose: rest, ease: ease.inOut },
