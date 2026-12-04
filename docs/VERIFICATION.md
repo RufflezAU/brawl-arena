@@ -261,24 +261,38 @@ compiles shaders.
 
 ### Resolution, shadows and post-processing compared independently
 
-Each row is the same scene and seed, 8 s warm-up, 15 s window.
+Each row is the same scene and seed. The tier rows were re-measured on the build that includes
+`shell`'s graphics fixes (`cd9f8a1b9f`), 8 s warm-up, 15 s window; the post-processing rows are from
+the earlier build of the same scene.
 
 | Variant | Buffer | fps | p50 / p95 / p99 | max | Draw calls | Triangles | GPU mean |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| tier `high` (baseline) | 1920×1080 | 119.5 | 8.30 / 8.40 / 8.50 | 20.8 ms | 170.1 | 41 238 | 2.29 ms |
-| tier `medium` | 1600×900 | 94.1 | 8.40 / 12.60 / 16.70 | 1008.6 ms | 185.6 | 41 226 | 1.53 ms |
-| tier `low` (integrated-GPU tier) | 1280×720 | 119.5 | 8.30 / 8.40 / 8.50 | 16.8 ms | 166.1 | 35 211 | 1.56 ms |
-| `high`, bloom off | 1920×1080 | 119.4 | 8.30 / 8.50 / 8.50 | 16.6 ms | 166.1 | 35 225 | 1.99 ms |
-| `high`, composer bypassed (`render.setDirect(true)`) | 1920×1080 | 117.6 | 8.30 / 8.50 / 12.50 | 16.6 ms | 165.3 | 31 752 | 1.14 ms |
-| `high`, `graphics.shadows` on | 1920×1080 | 114.2 | 8.30 / 12.50 / 16.60 | 25.1 ms | 181.0 | 41 104 | 1.99 ms |
+| tier `high` (baseline) | 1920×1080 | 207.7 | 4.20 / 8.40 / 8.50 | 87.6 ms | 178.9 | 41 110 | 1.65 ms |
+| tier `medium` | 1600×900 | 237.3 | 4.20 / 4.30 / 8.20 | 16.6 ms | 176.2 | 41 118 | 1.56 ms |
+| tier `low` (integrated-GPU tier) | 1280×720 | 239.1 | 4.20 / 4.30 / 4.40 | 12.5 ms | 163.2 | 41 081 | 0.72 ms |
+| `high`, bloom off (earlier build) | 1920×1080 | 119.4 | 8.30 / 8.50 / 8.50 | 16.6 ms | 166.1 | 35 225 | 1.99 ms |
+| `high`, composer bypassed (earlier build) | 1920×1080 | 117.6 | 8.30 / 8.50 / 12.50 | 16.6 ms | 165.3 | 31 752 | 1.14 ms |
 
-- Switching tier costs a one-off hitch: the `medium` run's 1008.6 ms frame came right after the
-  switch (shader recompilation), which is also why its fps reads lower.
-- Dynamic shadows measured through the shell's own `measureShadows` in the same scene (60 frames,
-  1024 map): off 0.345 ms average (p95 0.400), on 0.937 ms (p95 2.100), **+0.592 ms per frame**.
-- The `graphics.shadows` setting enables `renderer.shadowMap.enabled` but no light casts shadows,
-  so it changes nothing visually while costing ~11 draw calls and raising p95 from 8.4 to 12.5 ms
-  (see findings).
+Frame rate in these runs tracks the browser's `requestAnimationFrame` cadence (240 Hz here), so the
+frame-interval percentiles are the meaningful figures: every variant is inside the 16.7 ms p95 budget.
+
+**Tier switching no longer costs a frame.** Before `shell`'s fix, switching to `medium` produced a
+1008.6 ms frame inside the measurement window; on the fixed build the same `medium` run peaks at
+16.6 ms (`shell` measured 29.1 ms for a live `high → medium` switch). A graphics change now compiles
+with `renderer.compileAsync` and pushes one warm frame through the rebuilt pipeline.
+
+**Dynamic shadows: measured, implemented, and not offered.** Measured through the shell's own
+`measureShadows` in this scene (60 frames, 1024 map): off 0.345 ms average (p95 0.400), on 0.937 ms
+(p95 2.100), **+0.592 ms per frame**. `shell` then wired the setting to a real caster and measured
+what it changes on screen: rendering the same instant with shadows off and on, **0 of 1 637 760
+pixels changed**, because every stage mesh is an unlit `MeshBasicMaterial` carrying baked shading and
+cannot receive a shadow, and the key light is near-frontal in a straight-on orthographic view. The
+coordinator therefore dropped the option (decision #169): presentation refuses to enable a shadow map
+with no lit receiver and records `ctx.lighting.shadowsUnsupported = true`. Measured on the fixed
+build with `graphics.shadows: true` still in settings: `shadowMap.enabled false`, `shadowsEnabled
+false`, `shadowsUnsupported true`, no frame-time cost. The prompt's "measure the cost of dynamic
+shadows before adding them" is satisfied by that measurement plus the blob contact shadows that are
+in use.
 
 ### Lifecycle and cold start
 
@@ -327,12 +341,13 @@ Each row is the same scene and seed, 8 s warm-up, 15 s window.
    and the room panel's **Choose stage** opens a picker titled "Stage (host picks)" with no
    START FIGHT; clicking **Neon City XL** returns to the lobby with
    `net.state().stageId === 'neon'` and `matchActive === false`.
-2. **`shell`** — `settings.graphics.shadows` enables the shadow map but no light casts shadows, so
-   the toggle has no visible effect while costing ~11 draw calls and raising p95 from 8.4 to
-   12.5 ms. `measureShadows` reports the real cost (+0.592 ms/frame at 1024). The coordinator ruled
-   in #156 that the setting must be wired to a real caster and keep its measured price.
-3. **`shell`** — switching quality tier causes a one-off ~1.0 s frame (measured on the `medium`
-   switch).
+2. **`shell`** — `settings.graphics.shadows` enabled the shadow map with no caster, so the toggle
+   cost frame time (~11 draw calls, p95 8.4 → 12.5 ms) and showed nothing. **Closed**: wired to a
+   real caster, measured as producing no visible change (0 of 1 637 760 pixels), and dropped by
+   coordinator decision #169; the guard now refuses to enable a shadow map with no lit receiver.
+3. **`shell`** — switching quality tier cost a one-off ~1.0 s frame (measured 1008.6 ms on the
+   `medium` switch). **Closed**: programs are warmed after the switch, and the same run now peaks at
+   16.6 ms (`shell` measured 29.1 ms for a live switch).
 4. **`shell`** — `npm test` as written (`node --test tests/`) fails on this Node/Windows
    combination; `node --test "tests/*.test.mjs"` works.
 5. Historical, not reproducible on the current build: a build that still contained the shell's
