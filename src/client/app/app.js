@@ -309,6 +309,7 @@ export async function createApp(dom) {
     startOnline,
     pause, resume, restart, quit, setPracticeOverlay,
     get match() { return active === online ? online : offline; },
+    get presentation() { return active ? active.presentation : null; },
     get matchActive() { return !!active; },
     perf() {
       return {

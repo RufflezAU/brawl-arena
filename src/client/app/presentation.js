@@ -87,16 +87,17 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
         case 'explosion': audio.play('explosion', { x: e.x, y: e.y }); break;
         case 'countdown':
           audio.play('countdown', {});
-          hud.announce(String(e.n));
+          // `hud.handle` owns these banners; only announce when no HUD event path exists.
+          if (!hud.handle) hud.announce(String(e.n));
           break;
         case 'fight_start':
           audio.play('fight_start', {});
-          hud.announce('FIGHT!');
+          if (!hud.handle) hud.announce('FIGHT!');
           break;
         case 'match_end':
           resultTimer = RESULT_DELAY;
           audio.play(e.draw ? 'match_draw' : 'match_end', {});
-          hud.announce(e.draw ? 'DRAW' : 'GAME!');
+          if (!hud.handle) hud.announce(e.draw ? 'DRAW' : 'GAME!');
           break;
         default: break;
       }
