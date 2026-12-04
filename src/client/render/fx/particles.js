@@ -15,6 +15,7 @@ export const SHAPE = {
   HARD: 3,     // crisp disc (debris, shards)
   DIAMOND: 4,  // four-point glint / hit transient
   CHEVRON: 5,  // arrow head pointing along +x
+  RECT: 6,     // crisp rectangle (item icons, light columns)
 };
 
 const VERT = /* glsl */`
@@ -54,9 +55,11 @@ void main() {
     a = 1.0 - smoothstep(0.82, 1.0, d);
   } else if (vShape < 4.5) {
     a = smoothstep(1.0, 0.1, abs(q.x) + abs(q.y));
-  } else {
+  } else if (vShape < 5.5) {
     float k = abs(q.y);
     a = smoothstep(0.24, 0.0, abs(q.x + k * 0.7 - 0.3)) * (1.0 - smoothstep(0.75, 1.0, k));
+  } else {
+    a = 1.0 - smoothstep(0.9, 1.0, max(abs(q.x), abs(q.y)));
   }
   a *= vColor.a;
   if (a < 0.004) discard;

@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { createParticleLayer, SHAPE } from './particles.js';
 import { createFlashGovernor } from './flash.js';
 import { createMarkers } from './markers.js';
+import { createArcs } from './arcs.js';
+import { drawProps } from './props.js';
 import { makeRng, colorOf, clamp, ITEM_COLORS, WHITE } from './util.js';
 import { readAccessibility } from '../camera/index.js';
 
@@ -48,6 +50,7 @@ export function createFx(ctx = {}) {
   const alphaLayer = createParticleLayer({ max: 512, additive: false, renderOrder: 19, z: 5, name: 'fx-alpha' });
   const shadowLayer = createParticleLayer({ max: 16, additive: false, renderOrder: 18, z: 4, name: 'fx-shadows' });
   const markers = createMarkers({ max: 8, z: 8 });
+  const arcs = createArcs({ layer: addLayer });
   group.add(shadowLayer.mesh, alphaLayer.mesh, addLayer.mesh, markers.group);
 
   const flashGov = createFlashGovernor();
@@ -67,6 +70,7 @@ export function createFx(ctx = {}) {
   let stage = null;            // stageData (for platform tops under the blob shadows)
   let platforms = null;
   let clock = 0;
+  let propsDrawn = 0;
   let hitstop = 0;             // presentation freeze, seconds
   const later = [];            // deferred cues: { t, kind, x, y, a, b, c, r, g, bl }
   const rect = { x: 480, y: 270, w: 960, h: 540 };
@@ -314,6 +318,8 @@ export function createFx(ctx = {}) {
     if (tgt && tgt.slot >= 0 && tgt.slot < MAX_SLOTS) {
       launchT[tgt.slot] = Math.max(launchT[tgt.slot], heavy ? 0.6 : 0.35);
     }
+    // The swing arc stops at the contact point.
+    arcs.onHit(ev, view);
   }
 
   function onProjectileSpawn(ev, view) {
@@ -801,6 +807,8 @@ export function createFx(ctx = {}) {
     alphaLayer.update(pdt);
     shadowLayer.update(0);
     drawTrails(pdt);
+    arcs.draw(lastView, pdt);
+    propsDrawn = drawProps(lastView, clock, addLayer, alphaLayer);
     drawShadows();
     markers.update(d, rect, shake);
     addLayer.commit();
@@ -849,6 +857,7 @@ export function createFx(ctx = {}) {
     alphaLayer.clear();
     shadowLayer.clear();
     markers.clear();
+    arcs.clear();
     flashGov.reset();
     later.length = 0;
     hitstop = 0;
@@ -883,6 +892,9 @@ export function createFx(ctx = {}) {
     frame,
     clear,
     dispose,
+    // fx draws the item and projectile visuals itself, so presentation skips its own
+    // placeholder layer (see #111).
+    ownsProps: true,
     // Additive API beyond the contract:
     setStage,          // stageData, for the blob contact shadows
     takeImpulse,       // strongest camera impulse raised since the last call
@@ -890,7 +902,11 @@ export function createFx(ctx = {}) {
       return {
         additive: addLayer.count,
         alpha: alphaLayer.count,
+        // Instances actually submitted this frame: simulated particles plus the
+        // immediate ones (trail ribbons, swing arcs, blob shadows, item icons).
+        drawn: { additive: addLayer.drawn, alpha: alphaLayer.drawn, shadows: shadowLayer.drawn },
         shadows: shadowLayer.drawn,
+        props: propsDrawn,
         markers: markers.activeCount,
         deferred: later.length,
         hitstop,
