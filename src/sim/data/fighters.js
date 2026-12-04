@@ -24,7 +24,8 @@
 //    below the feet: rect = [x - body.w / 2, y + body.minY, body.w, body.h]. Rect-vs-rect
 //    overlap would double every attack's reach.
 // 4. Tick windows. `actionTick` is 0 on the tick the action starts, so a hitbox window
-//    `{ from: 4, to: 10 }` is live on actionTicks 4..9 (`to` is exclusive).
+//    `{ from: 4, to: 10 }` is live on actionTicks 4..9: `to` is EXCLUSIVE, and every hitbox
+//    says so in its own `toExclusive: true` field. `active` always equals `to - from`.
 //
 // Unarmed timing in the reference, from ref upd()/hits(): `f.at = 16` is set on the start tick
 // and decremented at the end of that same tick, and the hit test runs afterwards, so `at` is
@@ -74,7 +75,7 @@ export const FIGHTERS = {
         recovery: 6,
         cooldown: 22, // ref upd(): `f.cd = 22`
         // ref hits(): hit centre (face * 30, +24), half extents 36 x 38
-        hitboxes: [{ from: 4, to: 10, x: -6, y: -14, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -6, y: -14, w: 72, h: 76, toExclusive: true }],
         damage: 6, // ref hits(): `6 * a.T.d`, TY.d = 1
         angle: 28.81, // ref launch vector (face, +0.55), degrees above forward
         baseKb: 4, // ref hit(): the flat term of the knockback formula
@@ -89,7 +90,7 @@ export const FIGHTERS = {
         recovery: 6,
         cooldown: 22,
         // ref hits(): hit centre (0, +62)
-        hitboxes: [{ from: 4, to: 10, x: -36, y: 24, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -36, y: 24, w: 72, h: 76, toExclusive: true }],
         damage: 5, // ref hits(): `5 * a.T.d`
         angle: 81.47, // ref launch vector (face * 0.15, +1)
         baseKb: 4,
@@ -104,7 +105,7 @@ export const FIGHTERS = {
         recovery: 6,
         cooldown: 22,
         // ref hits(): hit centre (0, -8), i.e. just under the feet
-        hitboxes: [{ from: 4, to: 10, x: -36, y: -46, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -36, y: -46, w: 72, h: 76, toExclusive: true }],
         damage: 7, // ref hits(): `7 * a.T.d`
         angle: 19.29, // ref launch vector (face, +0.35)
         baseKb: 4,
@@ -198,7 +199,7 @@ export const FIGHTERS = {
         // TUNED: reference cooldown is 22, shorter than this 34-tick action, which would let a
         // new swing start mid-recovery; the cooldown is raised to the action length.
         cooldown: 34,
-        hitboxes: [{ from: 12, to: 18, x: -6, y: -14, w: 72, h: 76 }],
+        hitboxes: [{ from: 12, to: 18, x: -6, y: -14, w: 72, h: 76, toExclusive: true }],
         damage: 7.8, // ref hits(): `6 * a.T.d`, TY.d = 1.3
         angle: 28.81,
         baseKb: 4,
@@ -214,7 +215,7 @@ export const FIGHTERS = {
         active: 6,
         recovery: 14,
         cooldown: 30, // TUNED: reference 22, raised to the 30-tick action length as above
-        hitboxes: [{ from: 10, to: 16, x: -36, y: 24, w: 72, h: 76 }],
+        hitboxes: [{ from: 10, to: 16, x: -36, y: 24, w: 72, h: 76, toExclusive: true }],
         damage: 6.5, // ref hits(): `5 * a.T.d`, TY.d = 1.3
         angle: 81.47,
         baseKb: 4,
@@ -230,7 +231,7 @@ export const FIGHTERS = {
         active: 6,
         recovery: 17,
         cooldown: 36, // TUNED: reference 22, raised to the 36-tick action length as above
-        hitboxes: [{ from: 13, to: 19, x: -36, y: -46, w: 72, h: 76 }],
+        hitboxes: [{ from: 13, to: 19, x: -36, y: -46, w: 72, h: 76, toExclusive: true }],
         damage: 9.1, // ref hits(): `7 * a.T.d`, TY.d = 1.3
         angle: 19.29,
         baseKb: 4,
@@ -319,7 +320,7 @@ export const FIGHTERS = {
         active: 4,
         recovery: 4,
         cooldown: 22, // reference cadence kept; the shorter action just frees movement sooner
-        hitboxes: [{ from: 3, to: 7, x: -6, y: -14, w: 72, h: 76 }],
+        hitboxes: [{ from: 3, to: 7, x: -6, y: -14, w: 72, h: 76, toExclusive: true }],
         damage: 4.8, // ref hits(): `6 * a.T.d`, TY.d = 0.8
         angle: 28.81,
         baseKb: 4,
@@ -334,7 +335,7 @@ export const FIGHTERS = {
         active: 4,
         recovery: 4,
         cooldown: 22,
-        hitboxes: [{ from: 3, to: 7, x: -36, y: 24, w: 72, h: 76 }],
+        hitboxes: [{ from: 3, to: 7, x: -36, y: 24, w: 72, h: 76, toExclusive: true }],
         damage: 4, // ref hits(): `5 * a.T.d`, TY.d = 0.8
         angle: 81.47,
         baseKb: 4,
@@ -350,7 +351,7 @@ export const FIGHTERS = {
         active: 4,
         recovery: 5,
         cooldown: 22,
-        hitboxes: [{ from: 4, to: 8, x: -36, y: -46, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 8, x: -36, y: -46, w: 72, h: 76, toExclusive: true }],
         damage: 5.6, // ref hits(): `7 * a.T.d`, TY.d = 0.8
         angle: 19.29,
         baseKb: 4,
@@ -437,7 +438,7 @@ export const FIGHTERS = {
         active: 6,
         recovery: 6,
         cooldown: 22,
-        hitboxes: [{ from: 4, to: 10, x: -6, y: -14, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -6, y: -14, w: 72, h: 76, toExclusive: true }],
         damage: 5.4, // ref hits(): `6 * a.T.d`, TY.d = 0.9
         angle: 28.81,
         baseKb: 4,
@@ -451,7 +452,7 @@ export const FIGHTERS = {
         active: 6,
         recovery: 6,
         cooldown: 22,
-        hitboxes: [{ from: 4, to: 10, x: -36, y: 24, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -36, y: 24, w: 72, h: 76, toExclusive: true }],
         damage: 4.5, // ref hits(): `5 * a.T.d`, TY.d = 0.9
         angle: 81.47,
         baseKb: 4,
@@ -465,7 +466,7 @@ export const FIGHTERS = {
         active: 6,
         recovery: 6,
         cooldown: 22,
-        hitboxes: [{ from: 4, to: 10, x: -36, y: -46, w: 72, h: 76 }],
+        hitboxes: [{ from: 4, to: 10, x: -36, y: -46, w: 72, h: 76, toExclusive: true }],
         damage: 6.3, // ref hits(): `7 * a.T.d`, TY.d = 0.9
         angle: 19.29,
         baseKb: 4,
