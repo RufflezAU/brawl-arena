@@ -55,9 +55,11 @@ export async function createApp(dom) {
   try {
     render = createRenderer(canvas, settings.get());
   } catch (err) {
-    fail(err && err.code === 'NO_WEBGL2'
+    const friendly = err && err.code === 'NO_WEBGL2'
       ? 'This browser cannot start WebGL 2, which Brawl Arena Online needs. Try a current Chromium, Firefox or Safari with hardware acceleration enabled.'
-      : 'The renderer failed to start: ' + (err && err.message ? err.message : err));
+      : 'The renderer failed to start: ' + (err && err.message ? err.message : err);
+    if (err) err.userMessage = friendly;
+    fail(friendly);
     throw err;
   }
 
@@ -234,9 +236,32 @@ export async function createApp(dom) {
     else ui.show('lobby');
   }
 
+  /** True while an online room is open; an offline match must never start behind its back. */
+  function roomOpen() {
+    if (!net || !net.state) return false;
+    try { return !!net.state().room; } catch { return false; }
+  }
+
   ui.on('start-match', (cfg) => {
     if (cfg && cfg.mode === 'online') { if (net && net.startMatch) net.startMatch(); return; }
+    if (roomOpen()) {
+      // The picker was opened in its offline flavour while a room is live (#154). Never start a
+      // local match behind the room: apply the picked stage to the room (host only) and return
+      // to the room panel, where the room's own Start match button lives. The server does not
+      // require players to be ready, so shell must not start the room on a practice click.
+      const s = net.state();
+      if (s.isHost && cfg && cfg.stageId && net.setStage) {
+        try { net.setStage(cfg.stageId); } catch { /* server rejects unknown stages */ }
+      }
+      ui.show('lobby', {});
+      return;
+    }
     startOffline(cfg || {});
+  });
+  ui.on('stage-picked', (d) => {
+    if (!roomOpen() || !d || !d.stageId || !net.setStage) return;
+    const s = net.state();
+    if (s.isHost) { try { net.setStage(d.stageId); } catch { /* server rejects unknown stages */ } }
   });
   ui.on('resume', resume);
   ui.on('restart', restart);

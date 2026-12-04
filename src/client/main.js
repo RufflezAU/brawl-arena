@@ -17,13 +17,16 @@ const dom = {
 
 function fatal(err) {
   const el = dom.fatalEl;
-  const msg = err && err.stack ? err.stack : String(err);
+  // A failure the app already explained (no WebGL 2, renderer error) shows its own sentence;
+  // anything else shows the stack so it can be reported.
+  const explained = err && err.userMessage ? err.userMessage : null;
+  const msg = explained || (err && err.stack ? err.stack : String(err));
   if (el) {
     el.style.display = 'block';
-    el.textContent = 'Brawl Arena Online could not start.\n\n' + msg;
+    el.textContent = explained ? msg : 'Brawl Arena Online could not start.\n\n' + msg;
   }
   if (dom.bootEl) dom.bootEl.dataset.state = 'error';
-  if (dom.bootMsg) dom.bootMsg.textContent = 'Something went wrong while starting the game.';
+  if (dom.bootMsg) dom.bootMsg.textContent = explained || 'Something went wrong while starting the game.';
   console.error(err);
 }
 
