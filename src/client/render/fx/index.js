@@ -16,7 +16,7 @@ import { createParticleLayer, SHAPE } from './particles.js';
 import { createFlashGovernor } from './flash.js';
 import { createMarkers } from './markers.js';
 import { createArcs } from './arcs.js';
-import { drawProps } from './props.js';
+import { createProps } from './props.js';
 import { makeRng, colorOf, clamp, ITEM_COLORS, WHITE } from './util.js';
 import { readAccessibility } from '../camera/index.js';
 
@@ -51,6 +51,7 @@ export function createFx(ctx = {}) {
   const shadowLayer = createParticleLayer({ max: 16, additive: false, renderOrder: 18, z: 4, name: 'fx-shadows' });
   const markers = createMarkers({ max: 8, z: 8 });
   const arcs = createArcs({ layer: addLayer });
+  const props = createProps();
   group.add(shadowLayer.mesh, alphaLayer.mesh, addLayer.mesh, markers.group);
 
   const flashGov = createFlashGovernor();
@@ -808,7 +809,7 @@ export function createFx(ctx = {}) {
     shadowLayer.update(0);
     drawTrails(pdt);
     arcs.draw(lastView, pdt);
-    propsDrawn = drawProps(lastView, clock, addLayer, alphaLayer);
+    propsDrawn = props.draw(lastView, clock, addLayer, alphaLayer);
     drawShadows();
     markers.update(d, rect, shake);
     addLayer.commit();
@@ -898,6 +899,8 @@ export function createFx(ctx = {}) {
     // Additive API beyond the contract:
     setStage,          // stageData, for the blob contact shadows
     takeImpulse,       // strongest camera impulse raised since the last call
+    /** Single tint for every item icon, for the monochrome legibility capture; null restores. */
+    setPropTint(hex) { props.setTint(hex); },
     stats() {
       return {
         additive: addLayer.count,
