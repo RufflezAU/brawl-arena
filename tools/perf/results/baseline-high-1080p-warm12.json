@@ -1,0 +1,132 @@
+{
+ "scene": {
+  "stageId": "neon",
+  "tick": 2039,
+  "phase": "fight",
+  "slots": 8,
+  "living": 6,
+  "projectiles": 0,
+  "items": 6,
+  "zoom": 1.4575332722407122,
+  "viewW": 1372.1813684056326,
+  "tier": "high",
+  "buffer": {
+   "cssW": 1920,
+   "cssH": 1080,
+   "ratio": 1,
+   "width": 1920,
+   "height": 1080,
+   "pixels": 2073600,
+   "cap": 2073600
+  }
+ },
+ "seconds": 20,
+ "frames": 3077,
+ "fps": 153.85,
+ "frameInterval": {
+  "n": 4332,
+  "mean": 4.616943674976917,
+  "p50": 4.199999999982538,
+  "p95": 8.299999999988358,
+  "p99": 16.60000000000582,
+  "max": 62.40000000002328,
+  "min": 3.7999999999883585
+ },
+ "droppedFrames": 5,
+ "longFrames": 3,
+ "overBudgetFrames": 24,
+ "activity": {
+  "items": {
+   "max": 6,
+   "mean": 3.8
+  },
+  "projectiles": {
+   "max": 4,
+   "mean": 0.35
+  },
+  "living": {
+   "min": 6,
+   "max": 8
+  },
+  "zoom": {
+   "min": 1.2577194420656457,
+   "max": 2.0833333333333335
+  },
+  "samples": 80
+ },
+ "cpu": {
+  "render": {
+   "n": 3077,
+   "mean": 1.175983100509659,
+   "p50": 1.199999988079071,
+   "p95": 1.7999999821186066,
+   "p99": 2.2999999821186066,
+   "max": 4.4000000059604645,
+   "min": 0.3999999761581421
+  },
+  "tick": {
+   "n": 1200,
+   "mean": 0.09683333272735278,
+   "p50": 0.09999999403953552,
+   "p95": 0.20000001788139343,
+   "p99": 0.30000001192092896,
+   "max": 0.4000000059604645,
+   "min": 0
+  },
+  "frame": {
+   "n": 4332,
+   "mean": 0.9690904895382024,
+   "p50": 0.9000000059604645,
+   "p95": 1.4000000059604645,
+   "p99": 1.7000000178813934,
+   "max": 7.699999988079071,
+   "min": 0.3999999761581421
+  }
+ },
+ "gpu": {
+  "supported": true,
+  "ms": {
+   "n": 4897,
+   "mean": 1.3826797141106761,
+   "p50": 0.941,
+   "p95": 3.49192,
+   "p99": 10.54792,
+   "max": 43.02676,
+   "min": 0.25088
+  }
+ },
+ "drawCalls": {
+  "n": 3077,
+  "mean": 167.56971075723106,
+  "p50": 164,
+  "p95": 203,
+  "p99": 210,
+  "max": 211,
+  "min": 129,
+  "triangles": 41906,
+  "note": "renderer.info accumulated across every pass of a frame (autoReset off, reset per frame)"
+ },
+ "memory": {
+  "jsHeapMB": 295.20520305633545,
+  "jsHeapDeltaMB": 31.02019214630127,
+  "geometries": 109,
+  "textures": 23,
+  "programs": 24
+ },
+ "settings": {
+  "tier": "high",
+  "pixelRatioCap": 2,
+  "shadows": false,
+  "bloom": true
+ },
+ "tier": "high",
+ "buffer": {
+  "cssW": 1920,
+  "cssH": 1080,
+  "ratio": 1,
+  "width": 1920,
+  "height": 1080,
+  "pixels": 2073600,
+  "cap": 2073600
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "off": {
+  "avgMs": 0.34500000029802325,
+  "p95Ms": 0.4000000059604645
+ },
+ "on": {
+  "avgMs": 0.9366666669646899,
+  "p95Ms": 2.0999999940395355
+ },
+ "deltaMs": 0.5916666666666667,
+ "frames": 60,
+ "mapSize": 1024,
+ "gpuTimerAvailable": true,
+ "note": "wall clock around renderer.render() + gl.finish(), so GPU work is included"
+}

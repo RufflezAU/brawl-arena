@@ -1,0 +1,136 @@
+{
+ "name": "high-shadows-setting-on",
+ "direct": false,
+ "shadowMapEnabled": true,
+ "shadowCasters": [],
+ "scene": {
+  "stageId": "neon",
+  "tick": 1380,
+  "phase": "fight",
+  "slots": 8,
+  "living": 6,
+  "projectiles": 0,
+  "items": 3,
+  "zoom": 2.0833333333333335,
+  "viewW": 960,
+  "tier": "high",
+  "buffer": {
+   "cssW": 1920,
+   "cssH": 1080,
+   "ratio": 1,
+   "width": 1920,
+   "height": 1080,
+   "pixels": 2073600,
+   "cap": 2073600
+  }
+ },
+ "seconds": 15,
+ "frames": 1713,
+ "fps": 114.2,
+ "frameInterval": {
+  "n": 1713,
+  "mean": 8.756976065382377,
+  "p50": 8.300000000017462,
+  "p95": 12.5,
+  "p99": 16.599999999976717,
+  "max": 25.10000000000582,
+  "min": 8
+ },
+ "droppedFrames": 1,
+ "longFrames": 0,
+ "overBudgetFrames": 12,
+ "activity": {
+  "items": {
+   "max": 3,
+   "mean": 2.2333333333333334
+  },
+  "projectiles": {
+   "max": 4,
+   "mean": 0.5166666666666667
+  },
+  "living": {
+   "min": 6,
+   "max": 8
+  },
+  "zoom": {
+   "min": 1.1870888215235318,
+   "max": 2.0833333333333335
+  },
+  "samples": 60
+ },
+ "cpu": {
+  "render": {
+   "n": 1713,
+   "mean": 1.225102160071603,
+   "p50": 1.2000000178813934,
+   "p95": 1.7999999821186066,
+   "p99": 2,
+   "max": 2.5,
+   "min": 0.30000001192092896
+  },
+  "tick": {
+   "n": 900,
+   "mean": 0.11199999961588118,
+   "p50": 0.09999999403953552,
+   "p95": 0.20000001788139343,
+   "p99": 0.30000001192092896,
+   "max": 0.5,
+   "min": 0
+  },
+  "frame": {
+   "n": 1713,
+   "mean": 1.053823701693729,
+   "p50": 1,
+   "p95": 1.5,
+   "p99": 1.699999988079071,
+   "max": 2.100000023841858,
+   "min": 0.5
+  }
+ },
+ "gpu": {
+  "supported": true,
+  "ms": {
+   "n": 2286,
+   "mean": 1.9949150481189895,
+   "p50": 1.9248,
+   "p95": 3.95664,
+   "p99": 5.40152,
+   "max": 11.12096,
+   "min": 0.40732
+  }
+ },
+ "drawCalls": {
+  "n": 1713,
+  "mean": 180.97256275539988,
+  "p50": 184,
+  "p95": 205,
+  "p99": 206,
+  "max": 206,
+  "min": 155,
+  "triangles": 41104,
+  "note": "renderer.info accumulated across every pass of a frame (autoReset off, reset per frame)"
+ },
+ "memory": {
+  "jsHeapMB": 25.315884590148926,
+  "jsHeapDeltaMB": -1.273085594177246,
+  "geometries": 103,
+  "textures": 21,
+  "programs": 30
+ },
+ "settings": {
+  "tier": "high",
+  "pixelRatioCap": 2,
+  "shadows": true,
+  "bloom": true
+ },
+ "tier": "high",
+ "buffer": {
+  "cssW": 1920,
+  "cssH": 1080,
+  "ratio": 1,
+  "width": 1920,
+  "height": 1080,
+  "pixels": 2073600,
+  "cap": 2073600
+ }
+}

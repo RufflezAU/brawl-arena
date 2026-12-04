@@ -1,0 +1,132 @@
+{
+ "scene": {
+  "stageId": "neon",
+  "tick": 1867,
+  "phase": "fight",
+  "slots": 8,
+  "living": 6,
+  "projectiles": 1,
+  "items": 6,
+  "zoom": 1.7709889574903406,
+  "viewW": 1129.312518602143,
+  "tier": "high",
+  "buffer": {
+   "cssW": 1920,
+   "cssH": 1080,
+   "ratio": 1,
+   "width": 1920,
+   "height": 1080,
+   "pixels": 2073600,
+   "cap": 2073600
+  }
+ },
+ "seconds": 20,
+ "frames": 2390,
+ "fps": 119.5,
+ "frameInterval": {
+  "n": 2390,
+  "mean": 8.370251046025102,
+  "p50": 8.30000000000291,
+  "p95": 8.400000000008731,
+  "p99": 8.5,
+  "max": 20.799999999995634,
+  "min": 8.099999999991269
+ },
+ "droppedFrames": 0,
+ "longFrames": 0,
+ "overBudgetFrames": 3,
+ "activity": {
+  "items": {
+   "max": 6,
+   "mean": 3.175
+  },
+  "projectiles": {
+   "max": 4,
+   "mean": 0.375
+  },
+  "living": {
+   "min": 6,
+   "max": 8
+  },
+  "zoom": {
+   "min": 1.1815415562870237,
+   "max": 2.0833333333333335
+  },
+  "samples": 80
+ },
+ "cpu": {
+  "render": {
+   "n": 2390,
+   "mean": 1.1454393306162567,
+   "p50": 1.0999999940395355,
+   "p95": 1.5,
+   "p99": 1.800000011920929,
+   "max": 2.2000000178813934,
+   "min": 0.5
+  },
+  "tick": {
+   "n": 1200,
+   "mean": 0.12016666665673256,
+   "p50": 0.09999999403953552,
+   "p95": 0.20000001788139343,
+   "p99": 0.30000001192092896,
+   "max": 0.5999999940395355,
+   "min": 0
+  },
+  "frame": {
+   "n": 2390,
+   "mean": 1.0503347282255044,
+   "p50": 1,
+   "p95": 1.399999976158142,
+   "p99": 1.5999999940395355,
+   "max": 3.100000023841858,
+   "min": 0.5999999940395355
+  }
+ },
+ "gpu": {
+  "supported": true,
+  "ms": {
+   "n": 3467,
+   "mean": 2.2913131583501607,
+   "p50": 2.1784,
+   "p95": 4.6294,
+   "p99": 6.2024,
+   "max": 9.92852,
+   "min": 0.3984
+  }
+ },
+ "drawCalls": {
+  "n": 2390,
+  "mean": 170.11589958158996,
+  "p50": 163,
+  "p95": 205,
+  "p99": 206,
+  "max": 206,
+  "min": 124,
+  "triangles": 41238,
+  "note": "renderer.info accumulated across every pass of a frame (autoReset off, reset per frame)"
+ },
+ "memory": {
+  "jsHeapMB": 31.14456272125244,
+  "jsHeapDeltaMB": -6.534668922424316,
+  "geometries": 103,
+  "textures": 21,
+  "programs": 30
+ },
+ "settings": {
+  "tier": "high",
+  "pixelRatioCap": 2,
+  "shadows": false,
+  "bloom": true
+ },
+ "tier": "high",
+ "buffer": {
+  "cssW": 1920,
+  "cssH": 1080,
+  "ratio": 1,
+  "width": 1920,
+  "height": 1080,
+  "pixels": 2073600,
+  "cap": 2073600
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "before": {
+  "geometries": 109,
+  "textures": 23,
+  "programs": 24,
+  "jsHeapMB": 331.9202756881714,
+  "sceneChildren": 16
+ },
+ "after": {
+  "geometries": 104,
+  "textures": 17,
+  "programs": 18,
+  "jsHeapMB": 339.25388526916504,
+  "sceneChildren": 16
+ },
+ "rows": [
+  {
+   "cycle": 0,
+   "stageId": "plains",
+   "geometries": 107,
+   "textures": 17,
+   "programs": 20,
+   "jsHeapMB": 317.606276512146,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 1,
+   "stageId": "neon",
+   "geometries": 108,
+   "textures": 17,
+   "programs": 22,
+   "jsHeapMB": 330.795560836792,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 2,
+   "stageId": "citadel",
+   "geometries": 105,
+   "textures": 17,
+   "programs": 20,
+   "jsHeapMB": 323.9924030303955,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 3,
+   "stageId": "forge",
+   "geometries": 105,
+   "textures": 17,
+   "programs": 22,
+   "jsHeapMB": 320.1288433074951,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 4,
+   "stageId": "plains",
+   "geometries": 107,
+   "textures": 17,
+   "programs": 20,
+   "jsHeapMB": 318.1548776626587,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 5,
+   "stageId": "neon",
+   "geometries": 108,
+   "textures": 17,
+   "programs": 22,
+   "jsHeapMB": 328.9319477081299,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 6,
+   "stageId": "citadel",
+   "geometries": 105,
+   "textures": 17,
+   "programs": 20,
+   "jsHeapMB": 324.0058765411377,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 7,
+   "stageId": "forge",
+   "geometries": 105,
+   "textures": 17,
+   "programs": 22,
+   "jsHeapMB": 324.5751705169678,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 8,
+   "stageId": "plains",
+   "geometries": 107,
+   "textures": 17,
+   "programs": 20,
+   "jsHeapMB": 319.64062309265137,
+   "sceneChildren": 16
+  },
+  {
+   "cycle": 9,
+   "stageId": "neon",
+   "geometries": 108,
+   "textures": 17,
+   "programs": 22,
+   "jsHeapMB": 332.88331031799316,
+   "sceneChildren": 16
+  }
+ ]
+}

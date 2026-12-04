@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-04T02:02:05.701Z",
+    "command": "node tools/netlab/run.js --scenario reconnect --out tools/perf/results/netlab-reconnect.json --md tools/perf/results/netlab-reconnect.md --quiet",
+    "notes": [
+      "Message-mode impairment delays each WebSocket message independently (seeded), so jitter can reorder and loss can drop snapshots and input frames; that is the predictable-replay model.",
+      "Packet-mode impairment runs a real TCP relay that cuts the stream into segments, retransmits lost segments after an RTO and holds every later segment behind them, which is what ordered TCP delivery actually does to a WebSocket.",
+      "input→local pose is measured from the input poll to the first rendered sample that contains it; input→confirmed hit is measured from the input that started the attack to the arrival of the server hit event."
+    ]
+  },
+  "reports": [
+    {
+      "scenario": "reconnect",
+      "steps": [
+        {
+          "step": "before_drop",
+          "slot": 1,
+          "connected": true,
+          "tick": 90
+        },
+        {
+          "step": "after_reconnect",
+          "resumed": true,
+          "resumeMs": 340.9,
+          "slot": 1,
+          "sameSeat": true,
+          "hasPrediction": true,
+          "snapshotTick": 110
+        }
+      ],
+      "serverRooms": [
+        {
+          "code": "EADH",
+          "mode": "match",
+          "stageId": "plains",
+          "hostId": "p1",
+          "players": [
+            {
+              "id": "p1",
+              "name": "P1",
+              "slot": 0,
+              "spectator": false,
+              "connected": true,
+              "fighterId": "blaze",
+              "color": 0
+            },
+            {
+              "id": "p2",
+              "name": "P2",
+              "slot": 1,
+              "spectator": false,
+              "connected": true,
+              "fighterId": "bruno",
+              "color": 1
+            }
+          ],
+          "bots": 0,
+          "tick": 110,
+          "phase": "countdown",
+          "result": null,
+          "stats": {
+            "ticks": 110,
+            "tickMs": {
+              "n": 110,
+              "mean": 0.452,
+              "p50": 0.3816,
+              "p95": 1.2422,
+              "p99": 1.5219,
+              "max": 2.8508
+            },
+            "inputDrops": 0,
+            "resyncs": 0,
+            "botReplacements": 0,
+            "eventsSent": 4,
+            "snapshotsSent": 109
+          }
+        }
+      ]
+    }
+  ]
+}

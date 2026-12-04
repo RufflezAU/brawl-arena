@@ -1,0 +1,1532 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-04T02:00:32.132Z",
+    "command": "node tools/netlab/run.js --scenario impaired --players 8 --bots 0 --seconds 25 --stocks 1 --stage neon --seed 7 --mode message --rtt 150 --jitter 20 --loss 0.01 --out tools/perf/results/netlab-8p-150ms-message.json --md tools/perf/results/netlab-8p-150ms-message.md --quiet",
+    "notes": [
+      "Message-mode impairment delays each WebSocket message independently (seeded), so jitter can reorder and loss can drop snapshots and input frames; that is the predictable-replay model.",
+      "Packet-mode impairment runs a real TCP relay that cuts the stream into segments, retransmits lost segments after an RTO and holds every later segment behind them, which is what ordered TCP delivery actually does to a WebSocket.",
+      "input→local pose is measured from the input poll to the first rendered sample that contains it; input→confirmed hit is measured from the input that started the attack to the arrival of the server hit event."
+    ]
+  },
+  "reports": [
+    {
+      "scenario": "impaired",
+      "seed": 7,
+      "players": 8,
+      "bots": 0,
+      "stageId": "neon",
+      "script": "brawl",
+      "stocks": 1,
+      "seconds": 24.95,
+      "impairment": {
+        "mode": "message",
+        "latencyMs": 150,
+        "jitterMs": 20,
+        "lossRate": 0.01
+      },
+      "perPlayerImpairment": {},
+      "completed": true,
+      "result": {
+        "t": "match_end",
+        "ts": 28338.187,
+        "winner": 3,
+        "tick": 1470,
+        "slots": [
+          {
+            "slot": 0,
+            "name": "P1",
+            "fighterId": "blaze",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 1,
+            "name": "P2",
+            "fighterId": "bruno",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 2,
+            "name": "P3",
+            "fighterId": "zip",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 3,
+            "name": "P4",
+            "fighterId": "mystic",
+            "kind": "human",
+            "stocks": 1,
+            "eliminated": false
+          },
+          {
+            "slot": 4,
+            "name": "P5",
+            "fighterId": "blaze",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 5,
+            "name": "P6",
+            "fighterId": "bruno",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 6,
+            "name": "P7",
+            "fighterId": "zip",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          },
+          {
+            "slot": 7,
+            "name": "P8",
+            "fighterId": "mystic",
+            "kind": "human",
+            "stocks": 0,
+            "eliminated": true
+          }
+        ]
+      },
+      "errors": [],
+      "hitEvents": 48,
+      "trades": {
+        "mirroredTrades": 1,
+        "sameTickTrades": 1
+      },
+      "probes": {
+        "attacks": 153,
+        "attacksRenderedAsHit": 62,
+        "attacksWithServerHit": 37,
+        "clientFalseHits": 31,
+        "serverHitsNotRendered": 14,
+        "serverHitsRenderedOnAuthPose": 35,
+        "probeAgreementOnAuthPoses": 0.9281,
+        "disagreementRate": 0.2941,
+        "perPlayer": [
+          {
+            "player": 0,
+            "attacks": 14,
+            "clientFalseHits": 2,
+            "serverHitsNotRendered": 1
+          },
+          {
+            "player": 1,
+            "attacks": 4,
+            "clientFalseHits": 1,
+            "serverHitsNotRendered": 1
+          },
+          {
+            "player": 2,
+            "attacks": 8,
+            "clientFalseHits": 2,
+            "serverHitsNotRendered": 2
+          },
+          {
+            "player": 3,
+            "attacks": 44,
+            "clientFalseHits": 8,
+            "serverHitsNotRendered": 6
+          },
+          {
+            "player": 4,
+            "attacks": 12,
+            "clientFalseHits": 2,
+            "serverHitsNotRendered": 2
+          },
+          {
+            "player": 5,
+            "attacks": 36,
+            "clientFalseHits": 3,
+            "serverHitsNotRendered": 0
+          },
+          {
+            "player": 6,
+            "attacks": 24,
+            "clientFalseHits": 10,
+            "serverHitsNotRendered": 1
+          },
+          {
+            "player": 7,
+            "attacks": 11,
+            "clientFalseHits": 3,
+            "serverHitsNotRendered": 1
+          }
+        ]
+      },
+      "clients": [
+        {
+          "player": 0,
+          "rttMs": 164.74,
+          "metrics": {
+            "counts": {
+              "snaps": 1458,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1457,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 1,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1457,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 4,
+              "largeCorrections": 2,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.169,
+              "p50": 0.102,
+              "p95": 0.248,
+              "p99": 0.715,
+              "max": 34.55,
+              "min": 0.006
+            },
+            "inputToHitMs": {
+              "n": 5,
+              "mean": 306.876,
+              "p50": 306.227,
+              "p95": 367.609,
+              "p99": 367.609,
+              "max": 367.609,
+              "min": 261.329
+            },
+            "hitTicksFromStart": {
+              "n": 5,
+              "mean": 6.8,
+              "p50": 7,
+              "p95": 10,
+              "p99": 10,
+              "max": 10,
+              "min": 4
+            },
+            "correctionPx": {
+              "n": 1457,
+              "mean": 0.272,
+              "p50": 0,
+              "p95": 0,
+              "p99": 11,
+              "max": 33.936,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.143,
+              "p50": 0.118,
+              "p95": 0.266,
+              "p99": 0.5,
+              "max": 1.659,
+              "min": 0.041
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 10.389,
+              "p50": 9.727,
+              "p95": 30.259,
+              "p99": 48.92,
+              "max": 48.92,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.588,
+              "p50": 24,
+              "p95": 25.15,
+              "p99": 28,
+              "max": 28,
+              "min": 11.044
+            },
+            "snapshotGapMs": {
+              "n": 1457,
+              "mean": 16.964,
+              "p50": 15.504,
+              "p95": 33.621,
+              "p99": 47.565,
+              "max": 373.471,
+              "min": 0.09
+            },
+            "renderAheadTicks": {
+              "n": 1485,
+              "mean": -1.197,
+              "p50": -1.468,
+              "p95": -0.276,
+              "p99": 16.706,
+              "max": 22.191,
+              "min": -4.648
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.045,
+              "p50": 0.035,
+              "p95": 0.099,
+              "p99": 0.213,
+              "max": 0.815,
+              "min": 0.009
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.105,
+              "p50": 0.087,
+              "p95": 0.207,
+              "p99": 0.319,
+              "max": 1.237,
+              "min": 0.034
+            },
+            "rttMs": 164.73689999999988
+          },
+          "socket": {
+            "sent": 1494,
+            "received": 1667,
+            "dropped": 31,
+            "delayedMs": 237508.66130662616
+          }
+        },
+        {
+          "player": 1,
+          "rttMs": 155.76,
+          "metrics": {
+            "counts": {
+              "snaps": 1453,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1452,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 1,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1452,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 4,
+              "largeCorrections": 1,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.097,
+              "p50": 0.039,
+              "p95": 0.141,
+              "p99": 0.367,
+              "max": 34.325,
+              "min": 0.005
+            },
+            "inputToHitMs": {
+              "n": 2,
+              "mean": 491.941,
+              "p50": 545.24,
+              "p95": 545.24,
+              "p99": 545.24,
+              "max": 545.24,
+              "min": 438.642
+            },
+            "hitTicksFromStart": {
+              "n": 2,
+              "mean": 16.5,
+              "p50": 20,
+              "p95": 20,
+              "p99": 20,
+              "max": 20,
+              "min": 13
+            },
+            "correctionPx": {
+              "n": 1452,
+              "mean": 0.214,
+              "p50": 0,
+              "p95": 0,
+              "p99": 7.748,
+              "max": 26.129,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.143,
+              "p50": 0.117,
+              "p95": 0.255,
+              "p99": 0.487,
+              "max": 3.345,
+              "min": 0.039
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 9.212,
+              "p50": 9.247,
+              "p95": 26.867,
+              "p99": 36.681,
+              "max": 36.681,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.237,
+              "p50": 24,
+              "p95": 28,
+              "p99": 31.3,
+              "max": 31.3,
+              "min": 11.044
+            },
+            "snapshotGapMs": {
+              "n": 1452,
+              "mean": 17.032,
+              "p50": 15.588,
+              "p95": 33.176,
+              "p99": 46.805,
+              "max": 336.172,
+              "min": 0.102
+            },
+            "renderAheadTicks": {
+              "n": 1485,
+              "mean": -1.13,
+              "p50": -1.444,
+              "p95": -0.281,
+              "p99": 16.695,
+              "max": 22.181,
+              "min": -3.834
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.041,
+              "p50": 0.031,
+              "p95": 0.084,
+              "p99": 0.252,
+              "max": 0.968,
+              "min": 0.009
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.109,
+              "p50": 0.082,
+              "p95": 0.189,
+              "p99": 0.293,
+              "max": 3.238,
+              "min": 0.031
+            },
+            "rttMs": 155.7573999999986
+          },
+          "socket": {
+            "sent": 1498,
+            "received": 1661,
+            "dropped": 30,
+            "delayedMs": 237317.7466498781
+          }
+        },
+        {
+          "player": 2,
+          "rttMs": 167.7,
+          "metrics": {
+            "counts": {
+              "snaps": 1451,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1450,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 0,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1450,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 3,
+              "largeCorrections": 3,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.06,
+              "p50": 0.033,
+              "p95": 0.095,
+              "p99": 0.289,
+              "max": 15.72,
+              "min": 0.006
+            },
+            "inputToHitMs": {
+              "n": 2,
+              "mean": 46.199,
+              "p50": 46.203,
+              "p95": 46.203,
+              "p99": 46.203,
+              "max": 46.203,
+              "min": 46.196
+            },
+            "hitTicksFromStart": {
+              "n": 2,
+              "mean": -9,
+              "p50": -9,
+              "p95": -9,
+              "p99": -9,
+              "max": -9,
+              "min": -9
+            },
+            "correctionPx": {
+              "n": 1450,
+              "mean": 0.268,
+              "p50": 0,
+              "p95": 0,
+              "p99": 8.226,
+              "max": 50.414,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.148,
+              "p50": 0.114,
+              "p95": 0.275,
+              "p99": 0.457,
+              "max": 5.453,
+              "min": 0.041
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 10.427,
+              "p50": 6.682,
+              "p95": 27.944,
+              "p99": 86.452,
+              "max": 86.452,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.251,
+              "p50": 24,
+              "p95": 26.4,
+              "p99": 34.583,
+              "max": 34.583,
+              "min": 6.03
+            },
+            "snapshotGapMs": {
+              "n": 1450,
+              "mean": 17.066,
+              "p50": 15.503,
+              "p95": 33.397,
+              "p99": 48.343,
+              "max": 343.614,
+              "min": 0.081
+            },
+            "renderAheadTicks": {
+              "n": 1486,
+              "mean": -0.972,
+              "p50": -1.329,
+              "p95": 0.029,
+              "p99": 16.629,
+              "max": 22.114,
+              "min": -5.98
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.057,
+              "p50": 0.032,
+              "p95": 0.088,
+              "p99": 0.236,
+              "max": 5.263,
+              "min": 0.01
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.104,
+              "p50": 0.086,
+              "p95": 0.211,
+              "p99": 0.344,
+              "max": 0.964,
+              "min": 0.03
+            },
+            "rttMs": 167.69610000000102
+          },
+          "socket": {
+            "sent": 1494,
+            "received": 1658,
+            "dropped": 36,
+            "delayedMs": 236529.3381812051
+          }
+        },
+        {
+          "player": 3,
+          "rttMs": 166.45,
+          "metrics": {
+            "counts": {
+              "snaps": 1453,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1452,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 0,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1452,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 5,
+              "largeCorrections": 14,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.061,
+              "p50": 0.038,
+              "p95": 0.116,
+              "p99": 0.304,
+              "max": 16.264,
+              "min": 0.006
+            },
+            "inputToHitMs": {
+              "n": 16,
+              "mean": 236.35,
+              "p50": 259.059,
+              "p95": 307.338,
+              "p99": 307.338,
+              "max": 307.338,
+              "min": 109.762
+            },
+            "hitTicksFromStart": {
+              "n": 16,
+              "mean": 1.875,
+              "p50": 4,
+              "p95": 6,
+              "p99": 6,
+              "max": 6,
+              "min": -8
+            },
+            "correctionPx": {
+              "n": 1452,
+              "mean": 1.28,
+              "p50": 0,
+              "p95": 6.797,
+              "p99": 22.939,
+              "max": 110.674,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.161,
+              "p50": 0.116,
+              "p95": 0.302,
+              "p99": 0.957,
+              "max": 4.398,
+              "min": 0.039
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 11.513,
+              "p50": 10.81,
+              "p95": 41.462,
+              "p99": 44.949,
+              "max": 44.949,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.573,
+              "p50": 24,
+              "p95": 27.4,
+              "p99": 30.756,
+              "max": 30.756,
+              "min": 13.871
+            },
+            "snapshotGapMs": {
+              "n": 1452,
+              "mean": 17.043,
+              "p50": 15.626,
+              "p95": 33.216,
+              "p99": 49.533,
+              "max": 322.976,
+              "min": 0.11
+            },
+            "renderAheadTicks": {
+              "n": 1486,
+              "mean": -1.035,
+              "p50": -1.363,
+              "p95": 0.149,
+              "p99": 16.456,
+              "max": 21.942,
+              "min": -4.611
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.043,
+              "p50": 0.031,
+              "p95": 0.094,
+              "p99": 0.195,
+              "max": 1.241,
+              "min": 0.009
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.124,
+              "p50": 0.083,
+              "p95": 0.235,
+              "p99": 0.598,
+              "max": 4.33,
+              "min": 0.03
+            },
+            "rttMs": 166.44670000000042
+          },
+          "socket": {
+            "sent": 1497,
+            "received": 1658,
+            "dropped": 30,
+            "delayedMs": 236417.0954666054
+          }
+        },
+        {
+          "player": 4,
+          "rttMs": 166.52,
+          "metrics": {
+            "counts": {
+              "snaps": 1455,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1454,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 1,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1454,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 5,
+              "largeCorrections": 5,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.08,
+              "p50": 0.032,
+              "p95": 0.088,
+              "p99": 0.211,
+              "max": 34.931,
+              "min": 0.005
+            },
+            "inputToHitMs": {
+              "n": 5,
+              "mean": 164.646,
+              "p50": 209.597,
+              "p95": 268.398,
+              "p99": 268.398,
+              "max": 268.398,
+              "min": 47.308
+            },
+            "hitTicksFromStart": {
+              "n": 5,
+              "mean": -2.2,
+              "p50": 1,
+              "p95": 4,
+              "p99": 4,
+              "max": 4,
+              "min": -10
+            },
+            "correctionPx": {
+              "n": 1454,
+              "mean": 0.36,
+              "p50": 0,
+              "p95": 0,
+              "p99": 12,
+              "max": 66.025,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.143,
+              "p50": 0.111,
+              "p95": 0.257,
+              "p99": 0.52,
+              "max": 7.892,
+              "min": 0.039
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 10.573,
+              "p50": 8.682,
+              "p95": 33.469,
+              "p99": 41.585,
+              "max": 41.585,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 22.824,
+              "p50": 24,
+              "p95": 24.035,
+              "p99": 25.15,
+              "max": 25.15,
+              "min": 11.044
+            },
+            "snapshotGapMs": {
+              "n": 1454,
+              "mean": 16.999,
+              "p50": 15.58,
+              "p95": 33.401,
+              "p99": 47.662,
+              "max": 336.964,
+              "min": 0.089
+            },
+            "renderAheadTicks": {
+              "n": 1485,
+              "mean": -1.101,
+              "p50": -1.395,
+              "p95": -0.286,
+              "p99": 16.6,
+              "max": 22.086,
+              "min": -4.767
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.037,
+              "p50": 0.03,
+              "p95": 0.076,
+              "p99": 0.126,
+              "max": 0.254,
+              "min": 0.011
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.101,
+              "p50": 0.078,
+              "p95": 0.193,
+              "p99": 0.465,
+              "max": 1.543,
+              "min": 0.025
+            },
+            "rttMs": 166.52110000000175
+          },
+          "socket": {
+            "sent": 1500,
+            "received": 1659,
+            "dropped": 25,
+            "delayedMs": 237887.46840907726
+          }
+        },
+        {
+          "player": 5,
+          "rttMs": 170.06,
+          "metrics": {
+            "counts": {
+              "snaps": 1453,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1452,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 1,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1452,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 8,
+              "largeCorrections": 10,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.08,
+              "p50": 0.033,
+              "p95": 0.093,
+              "p99": 0.246,
+              "max": 34.966,
+              "min": 0.005
+            },
+            "inputToHitMs": {
+              "n": 5,
+              "mean": 385.446,
+              "p50": 380.515,
+              "p95": 399.178,
+              "p99": 399.178,
+              "max": 399.178,
+              "min": 373.627
+            },
+            "hitTicksFromStart": {
+              "n": 5,
+              "mean": 12.2,
+              "p50": 12,
+              "p95": 13,
+              "p99": 13,
+              "max": 13,
+              "min": 12
+            },
+            "correctionPx": {
+              "n": 1452,
+              "mean": 1.019,
+              "p50": 0,
+              "p95": 6.321,
+              "p99": 19.149,
+              "max": 234.031,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.446,
+              "p50": 0.114,
+              "p95": 0.272,
+              "p99": 0.515,
+              "max": 312.017,
+              "min": 0.04
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 12.094,
+              "p50": 9.602,
+              "p95": 35.41,
+              "p99": 55.592,
+              "max": 55.592,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.025,
+              "p50": 24,
+              "p95": 28.586,
+              "p99": 30.756,
+              "max": 30.756,
+              "min": 11.044
+            },
+            "snapshotGapMs": {
+              "n": 1452,
+              "mean": 17.02,
+              "p50": 15.601,
+              "p95": 32.671,
+              "p99": 51.041,
+              "max": 331.229,
+              "min": 0.072
+            },
+            "renderAheadTicks": {
+              "n": 1485,
+              "mean": -1.16,
+              "p50": -1.459,
+              "p95": -0.139,
+              "p99": 16.354,
+              "max": 21.839,
+              "min": -5.042
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.644,
+              "p50": 0.031,
+              "p95": 0.089,
+              "p99": 0.278,
+              "max": 307.51,
+              "min": 0.011
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.111,
+              "p50": 0.082,
+              "p95": 0.204,
+              "p99": 0.309,
+              "max": 4.507,
+              "min": 0.035
+            },
+            "rttMs": 170.05879999999888
+          },
+          "socket": {
+            "sent": 1494,
+            "received": 1655,
+            "dropped": 32,
+            "delayedMs": 236747.33050189447
+          }
+        },
+        {
+          "player": 6,
+          "rttMs": 169.47,
+          "metrics": {
+            "counts": {
+              "snaps": 1452,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1451,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 0,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1451,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 8,
+              "largeCorrections": 6,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.057,
+              "p50": 0.032,
+              "p95": 0.085,
+              "p99": 0.221,
+              "max": 16.335,
+              "min": 0.006
+            },
+            "inputToHitMs": {
+              "n": 7,
+              "mean": 266.993,
+              "p50": 256.548,
+              "p95": 497.154,
+              "p99": 497.154,
+              "max": 497.154,
+              "min": 107.798
+            },
+            "hitTicksFromStart": {
+              "n": 7,
+              "mean": 4.571,
+              "p50": 3,
+              "p95": 20,
+              "p99": 20,
+              "max": 20,
+              "min": -5
+            },
+            "correctionPx": {
+              "n": 1451,
+              "mean": 0.675,
+              "p50": 0,
+              "p95": 5.561,
+              "p99": 13.42,
+              "max": 72.131,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.143,
+              "p50": 0.108,
+              "p95": 0.272,
+              "p99": 0.454,
+              "max": 5.489,
+              "min": 0.042
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 12.353,
+              "p50": 9.525,
+              "p95": 45.348,
+              "p99": 54.015,
+              "max": 54.015,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 23.866,
+              "p50": 24,
+              "p95": 28.586,
+              "p99": 31.3,
+              "max": 31.3,
+              "min": 13.871
+            },
+            "snapshotGapMs": {
+              "n": 1451,
+              "mean": 17.054,
+              "p50": 15.453,
+              "p95": 33.697,
+              "p99": 46.865,
+              "max": 344.049,
+              "min": 0.087
+            },
+            "renderAheadTicks": {
+              "n": 1486,
+              "mean": -1.047,
+              "p50": -1.38,
+              "p95": -0.023,
+              "p99": 16.511,
+              "max": 21.952,
+              "min": -3.777
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.046,
+              "p50": 0.03,
+              "p95": 0.076,
+              "p99": 0.143,
+              "max": 4.423,
+              "min": 0.01
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.1,
+              "p50": 0.077,
+              "p95": 0.2,
+              "p99": 0.317,
+              "max": 2.373,
+              "min": 0.032
+            },
+            "rttMs": 169.46949999999924
+          },
+          "socket": {
+            "sent": 1497,
+            "received": 1653,
+            "dropped": 30,
+            "delayedMs": 236356.01839073468
+          }
+        },
+        {
+          "player": 7,
+          "rttMs": 169.01,
+          "metrics": {
+            "counts": {
+              "snaps": 1457,
+              "fullSnaps": 0,
+              "events": 210,
+              "eventsDeduped": 0,
+              "reconciles": 1456,
+              "resyncs": 0,
+              "reconnects": 0,
+              "hashChecks": 1,
+              "hashMismatch": 0,
+              "snapshotHashChecks": 1456,
+              "snapshotHashMismatch": 0,
+              "hits": 48,
+              "hitDisagreements": 1,
+              "largeCorrections": 1,
+              "inputFrames": 1487,
+              "droppedTicks": 0
+            },
+            "inputToPoseMs": {
+              "n": 1487,
+              "mean": 0.075,
+              "p50": 0.03,
+              "p95": 0.079,
+              "p99": 0.188,
+              "max": 35.149,
+              "min": 0.005
+            },
+            "inputToHitMs": {
+              "n": 6,
+              "mean": 269.716,
+              "p50": 259.41,
+              "p95": 322.468,
+              "p99": 322.468,
+              "max": 322.468,
+              "min": 245.873
+            },
+            "hitTicksFromStart": {
+              "n": 6,
+              "mean": 4.5,
+              "p50": 4,
+              "p95": 8,
+              "p99": 8,
+              "max": 8,
+              "min": 3
+            },
+            "correctionPx": {
+              "n": 1456,
+              "mean": 0.182,
+              "p50": 0,
+              "p95": 0,
+              "p99": 7.954,
+              "max": 28.148,
+              "min": 0
+            },
+            "reconcileCostMs": {
+              "n": 1024,
+              "mean": 0.135,
+              "p50": 0.109,
+              "p95": 0.261,
+              "p99": 0.459,
+              "max": 1.566,
+              "min": 0.046
+            },
+            "hitRenderedVsAuthPx": {
+              "n": 48,
+              "mean": 7.035,
+              "p50": 6.213,
+              "p95": 21.175,
+              "p99": 36.229,
+              "max": 36.229,
+              "min": 0
+            },
+            "hitEventOffsetPx": {
+              "n": 48,
+              "mean": 22.981,
+              "p50": 24,
+              "p95": 25.062,
+              "p99": 27.4,
+              "max": 27.4,
+              "min": 14.496
+            },
+            "snapshotGapMs": {
+              "n": 1456,
+              "mean": 16.973,
+              "p50": 15.526,
+              "p95": 34.471,
+              "p99": 46.762,
+              "max": 372.732,
+              "min": 0.108
+            },
+            "renderAheadTicks": {
+              "n": 1485,
+              "mean": -1.092,
+              "p50": -1.42,
+              "p95": -0.175,
+              "p99": 16.68,
+              "max": 22.12,
+              "min": -4.739
+            },
+            "restoreCostMs": {
+              "n": 512,
+              "mean": 0.042,
+              "p50": 0.031,
+              "p95": 0.08,
+              "p99": 0.143,
+              "max": 1.267,
+              "min": 0.01
+            },
+            "replayCostMs": {
+              "n": 512,
+              "mean": 0.104,
+              "p50": 0.08,
+              "p95": 0.207,
+              "p99": 0.427,
+              "max": 1.545,
+              "min": 0.034
+            },
+            "rttMs": 169.0050999999985
+          },
+          "socket": {
+            "sent": 1493,
+            "received": 1657,
+            "dropped": 29,
+            "delayedMs": 236882.09683386143
+          }
+        }
+      ],
+      "server": {
+        "tickHz": 60,
+        "snapshotEvery": 2,
+        "loop": {
+          "ticks": 1684,
+          "skippedTicks": 16,
+          "loopMs": {
+            "n": 1024,
+            "mean": 0.6085,
+            "p50": 0.473,
+            "p95": 1.0826,
+            "p99": 1.9442,
+            "max": 33.673
+          },
+          "connections": 8,
+          "roomsCreated": 1,
+          "roomsDeleted": 0
+        },
+        "rooms": [
+          {
+            "code": "2J2B",
+            "mode": "over",
+            "stageId": "neon",
+            "hostId": "p1",
+            "players": [
+              {
+                "id": "p1",
+                "name": "P1",
+                "slot": 0,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "blaze",
+                "color": 0
+              },
+              {
+                "id": "p2",
+                "name": "P2",
+                "slot": 1,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "bruno",
+                "color": 1
+              },
+              {
+                "id": "p3",
+                "name": "P3",
+                "slot": 2,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "zip",
+                "color": 2
+              },
+              {
+                "id": "p4",
+                "name": "P4",
+                "slot": 3,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "mystic",
+                "color": 3
+              },
+              {
+                "id": "p5",
+                "name": "P5",
+                "slot": 4,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "blaze",
+                "color": 4
+              },
+              {
+                "id": "p6",
+                "name": "P6",
+                "slot": 5,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "bruno",
+                "color": 5
+              },
+              {
+                "id": "p7",
+                "name": "P7",
+                "slot": 6,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "zip",
+                "color": 6
+              },
+              {
+                "id": "p8",
+                "name": "P8",
+                "slot": 7,
+                "spectator": false,
+                "connected": true,
+                "fighterId": "mystic",
+                "color": 7
+              }
+            ],
+            "bots": 0,
+            "tick": 1470,
+            "phase": "over",
+            "result": {
+              "winner": 3,
+              "tick": 1470,
+              "slots": [
+                {
+                  "slot": 0,
+                  "name": "P1",
+                  "fighterId": "blaze",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 1,
+                  "name": "P2",
+                  "fighterId": "bruno",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 2,
+                  "name": "P3",
+                  "fighterId": "zip",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 3,
+                  "name": "P4",
+                  "fighterId": "mystic",
+                  "kind": "human",
+                  "stocks": 1,
+                  "eliminated": false
+                },
+                {
+                  "slot": 4,
+                  "name": "P5",
+                  "fighterId": "blaze",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 5,
+                  "name": "P6",
+                  "fighterId": "bruno",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 6,
+                  "name": "P7",
+                  "fighterId": "zip",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                },
+                {
+                  "slot": 7,
+                  "name": "P8",
+                  "fighterId": "mystic",
+                  "kind": "human",
+                  "stocks": 0,
+                  "eliminated": true
+                }
+              ]
+            },
+            "stats": {
+              "ticks": 1470,
+              "tickMs": {
+                "n": 1024,
+                "mean": 0.6027,
+                "p50": 0.4664,
+                "p95": 1.0546,
+                "p99": 1.9359,
+                "max": 33.6685
+              },
+              "inputDrops": 0,
+              "resyncs": 0,
+              "botReplacements": 0,
+              "eventsSent": 210,
+              "snapshotsSent": 1469
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": 1,
+            "playerId": "p1",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1678,
+            "bytesSent": 9652964,
+            "received": 1492,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 2,
+            "playerId": "p2",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1677,
+            "bytesSent": 9652548,
+            "received": 1496,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 3,
+            "playerId": "p3",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1676,
+            "bytesSent": 9651923,
+            "received": 1493,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 4,
+            "playerId": "p4",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1674,
+            "bytesSent": 9651052,
+            "received": 1496,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 5,
+            "playerId": "p5",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1673,
+            "bytesSent": 9650036,
+            "received": 1499,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 6,
+            "playerId": "p6",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1671,
+            "bytesSent": 9648766,
+            "received": 1493,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 7,
+            "playerId": "p7",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1670,
+            "bytesSent": 9647351,
+            "received": 1496,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          },
+          {
+            "id": 8,
+            "playerId": "p8",
+            "room": "2J2B",
+            "buffered": 0,
+            "queued": 0,
+            "needsResync": false,
+            "sent": 1669,
+            "bytesSent": 9645744,
+            "received": 1492,
+            "snapCoalesced": 0,
+            "stalls": 0,
+            "eventOverflows": 0,
+            "resyncRequests": 0,
+            "closedReason": null
+          }
+        ]
+      },
+      "proxy": null
+    }
+  ]
+}

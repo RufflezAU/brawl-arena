@@ -1,0 +1,136 @@
+{
+ "name": "tier-low-1280x720",
+ "direct": false,
+ "shadowMapEnabled": false,
+ "shadowCasters": [],
+ "scene": {
+  "stageId": "neon",
+  "tick": 1444,
+  "phase": "fight",
+  "slots": 8,
+  "living": 6,
+  "projectiles": 0,
+  "items": 3,
+  "zoom": 1.740172797484098,
+  "viewW": 1149.3111505314612,
+  "tier": "low",
+  "buffer": {
+   "cssW": 1920,
+   "cssH": 1080,
+   "ratio": 0.6666666666666666,
+   "width": 1280,
+   "height": 720,
+   "pixels": 921600,
+   "cap": 921600
+  }
+ },
+ "seconds": 15,
+ "frames": 1793,
+ "fps": 119.53333333333333,
+ "frameInterval": {
+  "n": 1793,
+  "mean": 8.366201896263249,
+  "p50": 8.30000000000291,
+  "p95": 8.400000000023283,
+  "p99": 8.5,
+  "max": 16.800000000017462,
+  "min": 8.099999999976717
+ },
+ "droppedFrames": 0,
+ "longFrames": 0,
+ "overBudgetFrames": 2,
+ "activity": {
+  "items": {
+   "max": 3,
+   "mean": 2.3
+  },
+  "projectiles": {
+   "max": 4,
+   "mean": 0.5333333333333333
+  },
+  "living": {
+   "min": 6,
+   "max": 8
+  },
+  "zoom": {
+   "min": 1.1729428041689407,
+   "max": 2.072092987496323
+  },
+  "samples": 60
+ },
+ "cpu": {
+  "render": {
+   "n": 1793,
+   "mean": 1.1224762967892086,
+   "p50": 1.0999999940395355,
+   "p95": 1.5,
+   "p99": 1.800000011920929,
+   "max": 2.199999988079071,
+   "min": 0.5999999940395355
+  },
+  "tick": {
+   "n": 900,
+   "mean": 0.10399999976158142,
+   "p50": 0.09999999403953552,
+   "p95": 0.20000001788139343,
+   "p99": 0.30000001192092896,
+   "max": 0.5999999940395355,
+   "min": 0
+  },
+  "frame": {
+   "n": 1793,
+   "mean": 1.0531511431423832,
+   "p50": 1,
+   "p95": 1.300000011920929,
+   "p99": 1.5999999940395355,
+   "max": 1.9000000059604645,
+   "min": 0.699999988079071
+  }
+ },
+ "gpu": {
+  "supported": true,
+  "ms": {
+   "n": 2568,
+   "mean": 1.563257897196261,
+   "p50": 1.30548,
+   "p95": 4.38568,
+   "p99": 5.6664,
+   "max": 11.10084,
+   "min": 0.04308
+  }
+ },
+ "drawCalls": {
+  "n": 1793,
+  "mean": 166.13273842721696,
+  "p50": 170,
+  "p95": 192,
+  "p99": 193,
+  "max": 193,
+  "min": 129,
+  "triangles": 35211,
+  "note": "renderer.info accumulated across every pass of a frame (autoReset off, reset per frame)"
+ },
+ "memory": {
+  "jsHeapMB": 36.60857009887695,
+  "jsHeapDeltaMB": 13.200820922851562,
+  "geometries": 103,
+  "textures": 10,
+  "programs": 23
+ },
+ "settings": {
+  "tier": "low",
+  "pixelRatioCap": 2,
+  "shadows": false,
+  "bloom": true
+ },
+ "tier": "low",
+ "buffer": {
+  "cssW": 1920,
+  "cssH": 1080,
+  "ratio": 0.6666666666666666,
+  "width": 1280,
+  "height": 720,
+  "pixels": 921600,
+  "cap": 921600
+ }
+}

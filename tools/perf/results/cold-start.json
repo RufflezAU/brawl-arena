@@ -1,0 +1,50 @@
+{
+ "wallMs": 2567,
+ "boot": {
+  "bootReadyMs": 526.5,
+  "modules": {
+   "data.FIGHTERS": "real",
+   "data.STAGES": "real",
+   "data.ITEMS": "real",
+   "data.TUNING": "real",
+   "data.ACTIONS": "real",
+   "data.DEFAULT_KEYS": "real",
+   "data.DEFAULT_PAD": "real",
+   "sim": "real",
+   "bots": "real",
+   "stages": "real",
+   "fighters": "real",
+   "fx": "real",
+   "camera": "real",
+   "hud": "real",
+   "ui": "real",
+   "input": "real",
+   "audio": "real",
+   "net": "real"
+  }
+ },
+ "lobby": {
+  "lobbyMs": 539.7999999821186,
+  "practiceButton": true
+ },
+ "fight": {
+  "firstFightMs": 2557.2999999821186,
+  "tick": 120,
+  "stage": "plains"
+ },
+ "perf": {
+  "tier": "high",
+  "buffer": {
+   "cssW": 1920,
+   "cssH": 1080,
+   "ratio": 1,
+   "width": 1920,
+   "height": 1080,
+   "pixels": 2073600,
+   "cap": 2073600
+  },
+  "drawCalls": 110,
+  "frames": 438,
+  "ticks": 126
+ }
+}
