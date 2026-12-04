@@ -260,11 +260,12 @@ function updateSlot(state, stage, s, inp, live) {
   }
 
   // ---- jumps ----
+  // A ground jump leaves `onGround` set for the rest of this tick: the reference runs its
+  // acceleration and friction lines before the jump clears `f.g`, so the jump tick still uses
+  // ground acceleration and ground friction. `settleGround` clears it once the move resolves.
   if (s.jumpBufferTicks > 0) {
     if (s.onGround) {
       s.vy = st.jumpVel;
-      s.onGround = false;
-      s.groundId = null;
       s.jumpsLeft -= 1;
       s.lateJumpTicks = 0;
       s.dropTicks = 0;
@@ -290,9 +291,10 @@ function updateSlot(state, stage, s, inp, live) {
   }
 
   // ---- drop through a one-way ledge, or fast fall ----
+  // `jumped` counts as airborne here: the reference has already cleared `f.g` by this point.
   let fastFall = false;
   if (aimDown) {
-    if (s.onGround) {
+    if (s.onGround && !jumped) {
       const p = groundPlatform(stage, s);
       if (p && p.oneWay) s.dropTicks = TUNING.dropThroughTicks;
     } else if (s.vy < 0) {
