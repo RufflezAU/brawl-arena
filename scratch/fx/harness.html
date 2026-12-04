@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fx harness</title>
+<style>
+  html, body { margin: 0; background: #0a0420; color: #dfe6ff; font: 12px/1.4 system-ui, sans-serif; }
+  #wrap { position: relative; width: 1280px; height: 720px; }
+  canvas { display: block; width: 1280px; height: 720px; }
+  #log { position: absolute; left: 8px; top: 8px; white-space: pre; pointer-events: none; text-shadow: 0 1px 2px #000; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas><div id="log"></div></div>
+<script type="module" src="./harness.js"></script>
+</body>
+</html>
