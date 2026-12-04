@@ -149,6 +149,12 @@ export function drawBoxes(ctx, env) {
       ctx.restore();
       label(ctx, invuln ? 'INV' : 'HURT', r.x, r.y - 12, invuln ? UI.info : UI.ok);
 
+      // Drop-through in progress: every platform is one-way, so this is the tick
+      // a fighter falls through the floor it is standing on.
+      if (num(slot.dropTicks, 0) > 0) {
+        label(ctx, 'DROP', r.x, r.y + r.h + 2, UI.warn);
+      }
+
       // The point the hit test actually uses: a melee hitbox must contain this
       // centre, so a box that merely overlaps the hurtbox edge is not a hit.
       const c = worldToScreen(rect, hurtboxCentre(fighter, slot).x, hurtboxCentre(fighter, slot).y, vw, vh);
@@ -390,5 +396,9 @@ export function practiceLegend(ctx, x, y) {
   });
   drawText(ctx, 'a hit lands when the target hurtbox centre (dot) is inside the hitbox / reach rect', x, y + 13, {
     size: 10, weight: 700, color: UI.dim, strokeWidth: 3,
+  });
+  // Every platform is one-way (#107), so Down on the main floor is a real drop.
+  drawText(ctx, 'amber in MOVE = Down: drops through ANY platform, including the main floor, and fast-falls in the air', x, y + 26, {
+    size: 10, weight: 700, color: UI.warn, strokeWidth: 3,
   });
 }
