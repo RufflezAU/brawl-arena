@@ -166,6 +166,7 @@ export function createNetClient(url, opts = {}) {
   // ------------------------------------------------------------- inbound
 
   function onWelcome(msg) {
+    const hadSession = !!(st.room || st.match);
     st.clientId = msg.clientId;
     st.token = msg.token;
     st.status = 'open';
@@ -175,6 +176,24 @@ export function createNetClient(url, opts = {}) {
       clock.reset();
       buffer.clear();
       awaitingFull = true;
+    } else if (hadSession) {
+      // Server lost our session (e.g. restart). Drop stale room/match state.
+      st.room = null;
+      st.roomCode = null;
+      st.match = null;
+      st.localSlot = -1;
+      st.spectator = false;
+      st.lastError = null;
+      predictor = null;
+      buffer.clear();
+      deduper.clear();
+      clock.reset();
+      awaitingFull = true;
+      acc = 0;
+      lastSampledSeq = 0;
+      poseStamps.clear();
+      emit('session_reset', msg);
+      emit('left', { code: null, reason: 'server_restart' });
     }
     emit('welcome', msg);
   }

@@ -211,7 +211,22 @@ export async function createApp(dom) {
     assets.warm(scene.scene, scene.camera);
   }
 
-  if (net && net.on) net.on('match_start', (msg) => startOnline(msg));
+  if (net && net.on) {
+    net.on('match_start', (msg) => startOnline(msg));
+    const resetToLobby = () => {
+      if (active === online) {
+        try { active.teardown(); } catch {}
+        active = null;
+      }
+      loop.setPaused(false);
+      syncShadowMap();
+      syncConnection();
+      showLobbyBackdrop();
+      ui.show('lobby');
+    };
+    net.on('session_reset', resetToLobby);
+    net.on('reconnect_failed', resetToLobby);
+  }
 
   function pause() {
     if (!active) return;

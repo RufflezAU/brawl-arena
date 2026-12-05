@@ -339,8 +339,31 @@ export function createHud(root, ctx = {}) {
         announce('FINAL 2!', { kind: 'system', sub: '60s sudden death timer', ttl: 2.0 });
         break;
       case 'final2_countdown':
-        if (event.n != null && (event.n <= 10 || event.n % 10 === 0)) {
-          announce(String(event.n), { kind: 'system', ttl: 0.9 });
+        if (event.n != null) {
+          if (event.n <= 30) {
+            announce(String(event.n), { kind: 'system', ttl: 0.9 });
+            if (event.n > 0 && typeof document !== 'undefined') {
+              let f = host.querySelector('.bui-final2-flash');
+              if (!f) {
+                f = document.createElement('div');
+                f.className = 'bui-final2-flash';
+                f.style.position = 'absolute';
+                f.style.inset = '0';
+                f.style.pointerEvents = 'none';
+                f.style.background = 'rgba(255,60,60,0.22)';
+                f.style.opacity = '0';
+                f.style.zIndex = '5';
+                host.style.position = host.style.position || 'relative';
+                host.appendChild(f);
+              }
+              f.style.transition = 'none';
+              f.style.opacity = '0.22';
+              // fade out over the second
+              setTimeout(() => { f.style.transition = 'opacity 850ms ease-out'; f.style.opacity = '0'; }, 30);
+            }
+          } else if (event.n % 10 === 0) {
+            announce(String(event.n), { kind: 'system', ttl: 0.9 });
+          }
         }
         break;
       default:

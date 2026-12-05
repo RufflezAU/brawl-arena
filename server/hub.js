@@ -254,7 +254,13 @@ export function createRoomServer(opts = {}) {
     serverStats.roomsDeleted++;
     for (const p of room.players.values()) {
       p.roomCode = null;
+      const wasConn = p.conn;
       p.conn = null;
+      // Drop stale disconnected sessions; keep connected sockets so they can rejoin.
+      if (!wasConn) {
+        if (p.token) sessions.delete(p.token);
+        players.delete(p.id);
+      }
     }
     emit('room_closed', room);
   }
@@ -431,7 +437,13 @@ export function createRoomServer(opts = {}) {
     if (player.conn !== conn) return; // superseded by a reconnect
     player.conn = null;
     const room = player.roomCode ? rooms.get(player.roomCode) : null;
-    if (!room) return;
+    if (!room) {
+      // No room to keep this player for; drop session to avoid unbounded growth.
+      player.roomCode = null;
+      if (player.token) sessions.delete(player.token);
+      players.delete(player.id);
+      return;
+    }
     room.markDisconnected(player.id);
     if (room.players.size === 0) deleteRoom(room);
   }
