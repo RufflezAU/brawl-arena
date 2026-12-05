@@ -519,6 +519,10 @@ export class Room {
     for (const f of frames) {
       if (f.seq <= m.ack[slot]) continue; // already applied; a duplicate after resync
       if (q.length && f.seq <= q[q.length - 1].seq) continue; // out-of-order or repeated
+      // Reject implausibly far-ahead seqs (stale in-flight inputs from before rematch
+      // can poison ack and make the server ignore all real inputs => rubber-banding).
+      const maxSeq = (q.length ? q[q.length - 1].seq : m.ack[slot]) + 120;
+      if (f.seq > maxSeq) continue;
       q.push(f);
     }
     while (q.length > this.cfg.maxPendingInputs) {

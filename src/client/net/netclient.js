@@ -563,7 +563,7 @@ export function createNetClient(url, opts = {}) {
 
   /** Fixed-step the local simulation and send this frame's inputs. */
   function update(dtMs) {
-    if (!st.match || !predictor) return 0;
+    if (!st.match || !predictor || !predictor.ready) return 0;
     predictor.decay(dtMs);
     // A spectator predicts nothing and sends nothing.
     if (st.localSlot < 0) return 0;
