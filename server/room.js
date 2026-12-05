@@ -410,6 +410,13 @@ export class Room {
   // ---------------------------------------------------------------- match
 
   startMatch() {
+    // Reset transient flags so rematch doesn't leave players stuck as spectators.
+    for (const p of this.players.values()) {
+      if (p.connected) {
+        p.spectator = false;
+        p.replacedByBot = false;
+      }
+    }
     const competitors = this.#competitors();
     const slotInfo = [];
     let slot = 0;
