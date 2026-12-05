@@ -559,7 +559,7 @@ export function buildPlatforms(kit, look) {
       if (look.edgeGlow) {
         const gh = look.edgeGlowH ?? 12;
         glow.rect(x0, yT - eh - gh, x1, yT - eh, zF + 0.5, look.edge, {
-          flat: true, alphaGrad: { a0: 0, a1: look.edgeGlow, y0: yT - eh - gh, y1: yT - eh },
+          flat: true, alphaGrad: { a0: 0, a1: look.edgeGlow * 0.5, y0: yT - eh - gh, y1: yT - eh },
         });
       }
     }
