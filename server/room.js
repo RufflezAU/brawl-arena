@@ -370,6 +370,19 @@ export class Room {
         }
         return null;
       }
+      case C2S.BACK_TO_LOBBY: {
+        if (this.mode !== OVER) return this.#wrongPhase();
+        if (player.id !== this.hostId) {
+          return { code: ERR.NOT_HOST, message: 'Only the room host can return to the lobby.' };
+        }
+        this.mode = LOBBY;
+        this.match = null;
+        this.lastMatchStart = null;
+        this.rematchVotes.clear();
+        for (const p of this.players.values()) { p.ready = false; p.slot = -1; p.eliminated = false; }
+        this.broadcastRoomState();
+        return null;
+      }
       case C2S.INPUT: {
         if (this.mode !== MATCH || !this.match) return null;
         if (player.slot < 0) return null;

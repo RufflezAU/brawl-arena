@@ -119,7 +119,10 @@ export function createFighterSelect(app) {
           }
           renderBots();
         }
-        if (mode === 'online') app.emit('fighter-picked', { fighterId: id });
+        if (mode === 'online') {
+          app.emit('fighter-picked', { fighterId: id });
+          netCall(app, 'setFighter', [id], 'setFighter');
+        }
       }
 
       const lastStage = stageById(s.last.stageId || defaultStageId());
@@ -134,6 +137,7 @@ export function createFighterSelect(app) {
           button('Back', () => app.back()),
           button(`Ready with ${fighterById(selected)?.name || 'fighter'}`, () => {
             app.emit('fighter-picked', { fighterId: selected });
+            netCall(app, 'setFighter', [selected], 'setFighter');
             netCall(app, 'setReady', [true], 'ready');
             if (!app.back()) app.go('lobby', {});
           }, { variant: 'primary', size: 'l' }),

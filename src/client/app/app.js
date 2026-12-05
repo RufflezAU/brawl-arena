@@ -239,7 +239,7 @@ export async function createApp(dom) {
     loop.setPaused(false);
     syncShadowMap();
     syncConnection();
-    if (wasOnline && net && net.leaveRoom) { try { net.leaveRoom(); } catch { /* room already gone */ } }
+    if (wasOnline && net && net.leaveRoom && !(d && d.keepRoom)) { try { net.leaveRoom(); } catch { /* room already gone */ } }
     showLobbyBackdrop();
     if (d && d.to && d.to !== 'lobby') ui.show(d.to, d);
     else ui.show('lobby');

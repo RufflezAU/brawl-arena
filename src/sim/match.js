@@ -81,6 +81,8 @@ export function createMatch(cfg) {
     phase: 'countdown',
     countdown: TUNING.countdownTicks,
     countdownShown: 0,
+    final2: -1,
+    final2Shown: 0,
     winner: null,
     draw: false,
     nextId: 1,
@@ -177,6 +179,7 @@ export function step(state, inputs) {
   updateItems(state, stage);
   resolveBoundaries(state, stage);
   resolveStocks(state, stage);
+  if (live && state.phase === 'fight') updateFinal2(state);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -309,7 +312,7 @@ function updateSlot(state, stage, s, inp, live) {
     if (s.onGround && !jumped) {
       if (!downAttackHolds(s, f)) {
         const p = groundPlatform(stage, s);
-        if (p && p.oneWay) s.dropTicks = TUNING.dropThroughTicks;
+        if (p && p.oneWay && p.canDrop !== false) s.dropTicks = TUNING.dropThroughTicks;
       }
     } else if (s.vy < 0) {
       fastFall = true;
@@ -1001,6 +1004,56 @@ function resolveBoundaries(state, stage) {
     const s = state.slots[i];
     if (s.eliminated || s.respawnTicks > 0 || s.koPending !== null) continue;
     if (s.x < b.left || s.x > b.right || s.y < b.bottom || s.y > b.top) s.koPending = 'ringout';
+  }
+}
+
+function updateFinal2(state) {
+  let alive = 0;
+  for (let i = 0; i < state.slots.length; i++) if (!state.slots[i].eliminated) alive++;
+  if (state.final2 < 0) {
+    if (alive === 2 && state.slots.length > 2) {
+      state.final2 = TUNING.final2Ticks;
+      state.final2Shown = Math.ceil(state.final2 / TICK_HZ);
+      emit(state, 'final2_start', { ticks: state.final2 });
+    }
+    return;
+  }
+  if (alive <= 1) return; // resolveStocks handles winner
+  state.final2 -= 1;
+  const n = Math.max(0, Math.ceil(state.final2 / TICK_HZ));
+  if (n !== state.final2Shown) {
+    state.final2Shown = n;
+    emit(state, 'final2_countdown', { n });
+  }
+  if (state.final2 <= 0) {
+    state.final2 = 0;
+    // Winner: more stocks, then more health, then lower damage taken, else draw.
+    let best = null;
+    let tie = false;
+    for (let i = 0; i < state.slots.length; i++) {
+      const s = state.slots[i];
+      if (s.eliminated) continue;
+      if (!best) { best = s; continue; }
+      if (s.stocks !== best.stocks) {
+        if (s.stocks > best.stocks) { best = s; tie = false; }
+      } else if (s.health !== best.health) {
+        if (s.health > best.health) { best = s; tie = false; }
+      } else if (s.damageTaken !== best.damageTaken) {
+        if (s.damageTaken < best.damageTaken) { best = s; tie = false; }
+      } else {
+        tie = true;
+      }
+    }
+    state.phase = 'over';
+    if (!best || tie) {
+      state.winner = null;
+      state.draw = true;
+      emit(state, 'match_end', { winner: null, draw: true, reason: 'timeout' });
+    } else {
+      state.winner = best.slot;
+      state.draw = false;
+      emit(state, 'match_end', { winner: best.slot, draw: false, reason: 'timeout' });
+    }
   }
 }
 

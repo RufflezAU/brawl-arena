@@ -503,6 +503,10 @@ export function createNetClient(url, opts = {}) {
     return true;
   }
 
+  function backToLobby() {
+    return send({ t: C2S.BACK_TO_LOBBY });
+  }
+
   function setReady(ready = true) {
     return send({ t: C2S.SET_READY, ready: !!ready });
   }
@@ -755,6 +759,7 @@ export function createNetClient(url, opts = {}) {
     createRoom,
     joinRoom,
     leaveRoom,
+    backToLobby,
     setReady,
     setFighter,
     setStage,

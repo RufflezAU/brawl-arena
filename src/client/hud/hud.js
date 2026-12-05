@@ -335,6 +335,14 @@ export function createHud(root, ctx = {}) {
       case 'fight_start':
         announce('FIGHT!', { kind: 'system', ttl: 1.4 });
         break;
+      case 'final2_start':
+        announce('FINAL 2!', { kind: 'system', sub: '60s sudden death timer', ttl: 2.0 });
+        break;
+      case 'final2_countdown':
+        if (event.n != null && (event.n <= 10 || event.n % 10 === 0)) {
+          announce(String(event.n), { kind: 'system', ttl: 0.9 });
+        }
+        break;
       default:
         break;
     }

@@ -19,6 +19,7 @@ export const TUNING = {
   matchStartInvulnTicks: 120, // ref mk(): `inv: 120`
   respawnDelayTicks: 0, // ref ko(): the fighter is back on the spawn point the same tick
   countdownTicks: 120, // TUNED: the reference starts instantly; two seconds reads the start
+  final2Ticks: 60 * 60, // 60s countdown once only 2 fighters remain
   maxPlayers: 8, // ref: `others.length >= 8` -> room full
 
   // ---- movement ----
