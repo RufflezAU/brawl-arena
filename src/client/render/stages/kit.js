@@ -332,10 +332,10 @@ export function createKit(stageData, ctx) {
     const base = { vertexColors: true, fog: false, side: T.DoubleSide };
     if (kind === 'deco') m = new T.MeshBasicMaterial({ ...base, depthTest: false, depthWrite: false, ...opts });
     else if (kind === 'decoBlend') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: true, depthWrite: false, transparent: true, ...opts });
-    else if (kind === 'decoAdd') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: true, depthWrite: false, transparent: true, blending: T.AdditiveBlending, ...opts });
+    else if (kind === 'decoAdd') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: false, depthWrite: false, transparent: true, blending: T.AdditiveBlending, ...opts });
     else if (kind === 'arena') m = new T.MeshBasicMaterial({ ...base, depthTest: true, depthWrite: true, side: T.FrontSide, ...opts });
     else if (kind === 'arenaBlend') m = new T.MeshBasicMaterial({ ...base, depthTest: true, depthWrite: false, transparent: true, ...opts });
-    else if (kind === 'arenaAdd') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: true, depthWrite: false, transparent: true, blending: T.AdditiveBlending, ...opts });
+    else if (kind === 'arenaAdd') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: false, depthWrite: false, transparent: true, blending: T.AdditiveBlending, ...opts });
     else if (kind === 'fore') m = new T.MeshBasicMaterial({ ...base, depthTest: false, depthWrite: false, ...opts });
     else if (kind === 'foreBlend') m = new T.MeshBasicMaterial({ ...base, side: T.FrontSide, depthTest: false, depthWrite: false, transparent: true, ...opts });
     else throw new Error('stage material kind: ' + kind);
