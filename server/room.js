@@ -479,6 +479,10 @@ export class Room {
     this.lastMatchStart = start;
     for (const p of this.players.values()) if (p.conn) p.conn.sendRaw(encoded, 'control');
     this.broadcastRoomState();
+    // Give clients an immediate full snapshot so prediction/reconciliation is ready
+    // without waiting for the next periodic snapshot (important on rematch).
+    this.#broadcastSnapshot(true);
+    this.match.ticksSinceSnapshot = 0;
   }
 
   #makeBot(slot) {

@@ -470,6 +470,8 @@ export function createNetClient(url, opts = {}) {
   }
 
   async function createRoom(extra = {}) {
+    if (extra.name != null) opts.name = extra.name;
+    if (extra.fighterId != null) opts.fighterId = extra.fighterId;
     await connect();
     return request(C2S.CREATE_ROOM, {
       t: C2S.CREATE_ROOM,
@@ -479,6 +481,8 @@ export function createNetClient(url, opts = {}) {
   }
 
   async function joinRoom(code, extra = {}) {
+    if (extra.name != null) opts.name = extra.name;
+    if (extra.fighterId != null) opts.fighterId = extra.fighterId;
     await connect();
     return request(C2S.JOIN_ROOM, {
       t: C2S.JOIN_ROOM,

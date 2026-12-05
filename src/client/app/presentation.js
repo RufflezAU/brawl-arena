@@ -143,7 +143,17 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
 
     const focus = [];
     for (const vs of view.slots) {
-      if (!vs.eliminated && vs.respawnTicks === 0) focus.push({ x: vs.x, y: vs.y, alive: true });
+      if (!vs.eliminated && vs.respawnTicks === 0) {
+        focus.push({
+          x: vs.x,
+          y: vs.y,
+          vx: vs.vx,
+          vy: vs.vy,
+          h: vs.h,
+          alive: true,
+          local: vs.slot === localSlot,
+        });
+      }
     }
     camera.update(focus, dt);
     scene.applyRect(camera.viewRect(), render.size.cssW / Math.max(1, render.size.cssH));

@@ -169,14 +169,18 @@ function onlinePanel(app, data) {
         codeInput.focus();
         return;
       }
-      netCall(app, 'joinRoom', [code], 'join');
+      const profile = { name: nameInput.value.trim() || s.profile.name, fighterId: s.fighter };
+      netCall(app, 'joinRoom', [code, profile], 'join');
     };
     out.push(el('div', { class: 'bui-row' },
       el('span', { class: 'bui-note', text: 'Name' }),
       nameInput,
     ));
     out.push(el('div', { class: 'bui-row' },
-      button('Create private room', () => netCall(app, 'createRoom', [], 'create'), { variant: 'primary' }),
+      button('Create private room', () => {
+        const profile = { name: nameInput.value.trim() || s.profile.name, fighterId: s.fighter };
+        netCall(app, 'createRoom', [profile], 'create');
+      }, { variant: 'primary' }),
       codeInput,
       button('Join', join),
     ));
