@@ -63,6 +63,20 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
   let resultTimer = -1;
   let onResults = null;
 
+  function rumble(strong, weak, ms) {
+    try {
+      if (!('getGamepads' in navigator)) return;
+      const pads = navigator.getGamepads();
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (!p || !p.vibrationActuator) continue;
+        const a = p.vibrationActuator;
+        if (typeof a.playEffect === 'function') a.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
+        else if (typeof a.pulse === 'function') a.pulse(Math.max(strong, weak), ms).catch(() => {});
+      }
+    } catch {}
+  }
+
   /** Route simulation events to fx, HUD and audio. */
   function drain(events, view) {
     for (let i = 0; i < events.length; i++) {
@@ -74,13 +88,15 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
           if (e.attacker >= 0 && stats[e.attacker]) stats[e.attacker].damageDealt += e.damage || 0;
           if (stats[e.target]) stats[e.target].damageTaken += e.damage || 0;
           audio.play(e.heavy ? 'hit_heavy' : 'hit_light', { x: e.x, y: e.y, heavy: e.heavy });
-          if (e.attacker === localSlot) audio.play('hit_confirm', { x: e.x, y: e.y });
+          if (e.attacker === localSlot) { audio.play('hit_confirm', { x: e.x, y: e.y }); rumble(e.heavy ? 0.35 : 0.2, e.heavy ? 0.2 : 0.1, e.heavy ? 120 : 70); }
+          if (e.target === localSlot) rumble(e.heavy ? 0.8 : 0.5, e.heavy ? 0.6 : 0.3, e.heavy ? 180 : 100);
           break;
         case 'ko':
           if (view && view.slots && view.slots[e.slot] && view.slots[e.slot].lastHitBy != null && stats[view.slots[e.slot].lastHitBy]) {
             stats[view.slots[e.slot].lastHitBy].kos++;
           }
           audio.play(e.cause === 'ringout' ? 'ko_ringout' : 'ko_health', { x: e.x, y: e.y, dirX: e.dirX, dirY: e.dirY, cause: e.cause });
+          if (e.slot === localSlot) rumble(1.0, 0.8, 220);
           break;
         case 'stock_lost': audio.play('stock_lost', { x: e.x, y: e.y }); break;
         case 'eliminated':
@@ -89,6 +105,10 @@ export function createPresentation({ mods, ctx, settings, render, scene, audio, 
           break;
         case 'respawn': audio.play('respawn', { x: e.x, y: e.y }); break;
         case 'jump': audio.play('jump', { x: e.x, y: e.y }); break;
+        case 'dash':
+          if (e.slot === localSlot) rumble(0.15, 0.4, 70);
+          audio.play('jump', { x: e.x, y: e.y });
+          break;
         case 'double_jump': audio.play('double_jump', { x: e.x, y: e.y }); break;
         case 'land': audio.play(e.speed > 9 ? 'land_hard' : 'land', { x: e.x, y: e.y, intensity: Math.min(1, (e.speed || 0) / 12) }); break;
         case 'pickup': audio.play('pickup', { x: e.x, y: e.y }); break;

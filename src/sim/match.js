@@ -142,6 +142,12 @@ function createSlot(state, stage, index, cfg) {
     attackBufferTicks: 0,
     cooldownTicks: 0,
     specialCooldownTicks: 0,
+    dashTicks: 0,
+    dashCooldown: 0,
+    dashDir: 0,
+    tapDir: 0,
+    tapNeutralTicks: 0,
+    ledgeGrab: null, // { platformId, side, x, y, ticks }
     koPending: null,
     prevJump: false,
     prevAttack: false,
@@ -227,6 +233,30 @@ function updateSlot(state, stage, s, inp, live) {
   if (s.cooldownTicks > 0) s.cooldownTicks -= 1;
   if (s.specialCooldownTicks > 0) s.specialCooldownTicks -= 1;
   if (s.dropTicks > 0) s.dropTicks -= 1;
+  if (s.dashCooldown > 0) s.dashCooldown -= 1;
+  if (s.dashTicks > 0) {
+    s.dashTicks -= 1;
+    if (s.dashTicks === 0) s.dashDir = 0;
+  }
+  // double-tap dash
+  if (dir === 0) {
+    if (s.tapDir !== 0 && s.tapNeutralTicks === -1) s.tapNeutralTicks = 1;
+    else if (s.tapNeutralTicks > 0) s.tapNeutralTicks = Math.min(s.tapNeutralTicks + 1, TUNING.dashTapWindow + 2);
+  } else if (dir !== 0) {
+    if (s.tapNeutralTicks > 0 && s.tapNeutralTicks <= TUNING.dashTapWindow && dir === s.tapDir && s.dashCooldown === 0 && s.dashTicks === 0 && !locked(s) && live) {
+      s.dashTicks = TUNING.dashTicks;
+      s.dashCooldown = TUNING.dashCooldown;
+      s.dashDir = dir;
+      s.facing = dir;
+      s.vx = dir * TUNING.dashSpeed;
+      s.tapDir = 0;
+      s.tapNeutralTicks = 0;
+      emit(state, 'dash', { slot: s.slot, dir });
+    } else if (s.tapNeutralTicks !== -1 || dir !== s.tapDir) {
+      s.tapDir = dir;
+      s.tapNeutralTicks = -1;
+    }
+  }
 
   const f = FIGHTERS[s.fighterId];
   const st = f.stats;
@@ -563,14 +593,20 @@ function groundPlatform(stage, s) {
  */
 function moveBody(stage, s, f, dir, fastFall, swingLock, chargeScale) {
   const st = f.stats;
-  if (dir !== 0 && !swingLock) {
-    s.vx += dir * (s.onGround ? st.runAccel : st.airAccel) * chargeScale;
-    s.facing = dir;
+  const dashing = s.dashTicks > 0 && s.dashDir !== 0;
+  if (dashing) {
+    s.vx = s.dashDir * TUNING.dashSpeed;
+    s.facing = s.dashDir;
+  } else {
+    if (dir !== 0 && !swingLock) {
+      s.vx += dir * (s.onGround ? st.runAccel : st.airAccel) * chargeScale;
+      s.facing = dir;
+    }
+    s.vx *= s.onGround ? st.groundFriction : st.airFriction;
+    const maxSpeed = s.onGround ? st.maxRun : st.airMaxSpeed;
+    if (s.vx > maxSpeed) s.vx = maxSpeed;
+    else if (s.vx < -maxSpeed) s.vx = -maxSpeed;
   }
-  s.vx *= s.onGround ? st.groundFriction : st.airFriction;
-  const maxSpeed = s.onGround ? st.maxRun : st.airMaxSpeed;
-  if (s.vx > maxSpeed) s.vx = maxSpeed;
-  else if (s.vx < -maxSpeed) s.vx = -maxSpeed;
 
   if (fastFall && s.vy < 0) s.vy -= st.fastFallAccel;
   s.vy -= st.gravity;
@@ -1103,6 +1139,12 @@ function resolveStocks(state, stage) {
     s.lateJumpTicks = 0;
     s.jumpBufferTicks = 0;
     s.attackBufferTicks = 0;
+    s.dashTicks = 0;
+    s.dashCooldown = 0;
+    s.dashDir = 0;
+    s.tapDir = 0;
+    s.tapNeutralTicks = 0;
+    s.ledgeGrab = null;
     if (s.stocks <= 0) {
       s.stocks = 0;
       s.eliminated = true;
@@ -1155,6 +1197,12 @@ function respawn(state, stage, s) {
   s.dropTicks = 0;
   s.jumpBufferTicks = 0;
   s.attackBufferTicks = 0;
+  s.dashTicks = 0;
+  s.dashCooldown = 0;
+  s.dashDir = 0;
+  s.tapDir = 0;
+  s.tapNeutralTicks = 0;
+  s.ledgeGrab = null;
   s.action = 'fall';
   s.actionTick = 0;
   s.actionTotal = 0;

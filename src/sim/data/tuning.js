@@ -39,6 +39,14 @@ export const TUNING = {
   dropThrough: 12, // same value under the contract's name
   footHalfWidth: 8, // ref ground(): a fighter still stands 8 px past either end of a platform
   hardLandSpeed: 5, // ref upd(): `!was && f.vy > 5` -> landing dust and squash
+  dashSpeed: 9.5,
+  dashTicks: 8,
+  dashCooldown: 28,
+  dashTapWindow: 12,
+  ledgeGrabRangeX: 20,
+  ledgeGrabRangeY: 24,
+  ledgeHoldTicks: 20,
+  ledgeClimbTicks: 8,
 
   // ---- combat ----
   damageScale: 1.4, // ref hit(): `dmg *= 1.4` on every damage instance
