@@ -101,11 +101,22 @@ export function createProps({ tintOverride = null } = {}) {
     } else if (kind === 'blaster') {
       // The blaster was the least distinct of the five in the single-tint capture, so the
       // silhouette is a clear gun: long barrel, deep grip, and a stock notch at the back.
-      rect(alphaLayer, x, y, 26 * k, 12 * k, 0, c(0x2b2f3d), 1);
-      rect(alphaLayer, x + 15 * k, y + 3 * k, 18 * k, 6 * k, 0, c(0x7df9ff), 1);
-      rect(alphaLayer, x - 4 * k, y - 9 * k, 8 * k, 12 * k, 0, c(0x1a1c26), 1);
-      rect(alphaLayer, x - 15 * k, y + 1 * k, 8 * k, 7 * k, 0, c(0x1a1c26), 1);
-      addLayer.immediate(x + 22 * k, y + 3 * k, 10 * k, 10 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.3, SHAPE.SOFT);
+      // Body / receiver.
+      rect(alphaLayer, x - 2 * k, y, 22 * k, 11 * k, 0, c(0x2b2f3d), 1);
+      // Barrel.
+      rect(alphaLayer, x + 16 * k, y + 2 * k, 18 * k, 5 * k, 0, c(0x1a1c26), 1);
+      // Muzzle glow.
+      addLayer.immediate(x + 26 * k, y + 2 * k, 8 * k, 8 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.55, SHAPE.SOFT);
+      addLayer.immediate(x + 26 * k, y + 2 * k, 4 * k, 4 * k, 0, c(0xffffff)[0], col[1], col[2], 0.9, SHAPE.HARD);
+      // Energy channel.
+      rect(alphaLayer, x + 10 * k, y + 2 * k, 12 * k, 3 * k, 0, c(0x7df9ff), 1);
+      // Grip.
+      rect(alphaLayer, x - 6 * k, y - 10 * k, 9 * k, 13 * k, 0, c(0x1a1c26), 1);
+      // Stock / butt.
+      rect(alphaLayer, x - 16 * k, y + 1 * k, 8 * k, 9 * k, 0, c(0x2b2f3d), 1);
+      // Sight.
+      rect(alphaLayer, x + 4 * k, y + 7 * k, 6 * k, 3 * k, 0, c(0x7df9ff), 0.8);
+
     } else {
       // Bomb: the fuse is the readable part. Its length follows the remaining fuse and the
       // tip blinks faster as it runs down, so a player can time the blast off the icon.
