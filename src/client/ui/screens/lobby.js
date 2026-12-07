@@ -223,11 +223,19 @@ function onlinePanel(app, data) {
     ));
   }
   if (net.inRoom && net.code) {
-    const ipNote = el('div', { class: 'bui-note', text: 'LAN IP: loading...' });
-    out.push(ipNote);
+    const ipRow = el('div', { class: 'bui-row' }, el('span', { class: 'bui-note', text: 'LAN IP: loading...' }));
+    out.push(ipRow);
     fetch('/ip').then((r) => r.json()).then((d) => {
-      if (d && d.lan) ipNote.textContent = `LAN IP: ${d.lan}  ->  http://${d.lan}:5173?room=${net.code}`;
-    }).catch(() => { ipNote.textContent = 'LAN IP: unavailable'; });
+      if (d && d.lan) {
+        const url = `http://${d.lan}:5173?room=${net.code}`;
+        ipRow.replaceChildren(
+          el('span', { class: 'bui-link bui-grow', text: url }),
+          button('Copy link', () => copyText(url), { size: 's' }),
+        );
+      } else {
+        ipRow.textContent = 'LAN IP: unavailable';
+      }
+    }).catch(() => { ipRow.textContent = 'LAN IP: unavailable'; });
     const tunnelNote = el('div', { class: 'bui-note', text: 'External: starting tunnel...' });
     out.push(tunnelNote);
     const pollTunnel = () => {
