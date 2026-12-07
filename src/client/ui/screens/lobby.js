@@ -35,6 +35,19 @@ export function createLobby(app) {
       // While a room is open the lobby must not start a local match: the room owns the
       // stage and the match (qa's finding), so the practice column is held back.
       const inRoom = () => readNet(app.api, data).inRoom;
+      const modeBtns = [];
+      const modeRow = el('div', { class: 'bui-row' }, el('span', { class: 'bui-note', text: 'Mode' }));
+      for (const m of ['offline', 'yoink']) {
+        const label = m === 'yoink' ? 'Yoink!' : 'Brawl';
+        const b = button(label, () => {
+          mode = m;
+          for (const other of modeBtns) other.classList.toggle('is-on', other === b);
+          app.set({ last: { mode: m } });
+        }, { size: 's' });
+        b.classList.toggle('is-on', m === mode);
+        modeBtns.push(b);
+        modeRow.appendChild(b);
+      }
       const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
         variant: 'primary', size: 'xl', autofocus: true,
       });
@@ -44,7 +57,7 @@ export function createLobby(app) {
       const quickBtn = button(`QUICK FIGHT · ${lastFighter?.name || 'Blaze'} on ${lastStage?.name || 'Battle Plains'}`, quickFight, {
         size: 'l',
       });
-      const practiceStageBtn = button('Practice stage', () => app.go('stage-select', { mode: 'offline' }));
+      const practiceStageBtn = button('Practice stage', () => app.go('stage-select', { mode }));
       const playNote = el('div', { class: 'bui-note' });
       const syncPlay = () => {
         const held = inRoom();
