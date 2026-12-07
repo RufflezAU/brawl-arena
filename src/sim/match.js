@@ -218,6 +218,18 @@ function updateSlot(state, stage, s, inp, live) {
   }
   if (s.invulnTicks > 0) s.invulnTicks -= 1;
 
+  // Respawn hover: hold the fighter shielded above the spawn point for a few seconds before gravity takes over.
+  if (s.action === 'respawn' && s.actionTotal > 0) {
+    s.vx = 0;
+    s.vy = 0;
+    advanceAction(s);
+    if (s.actionTotal === 0) {
+      s.action = 'fall';
+      s.onGround = false;
+    }
+    return;
+  }
+
   // Buffers are set on the press tick and count down on later ticks; a frozen slot keeps
   // whatever it had, so hitstop never eats a buffered input.
   const frozen = s.hitstopTicks > 0;
@@ -1192,6 +1204,9 @@ function respawn(state, stage, s) {
   s.facing = spawn.x < (stage.blast.left + stage.blast.right) / 2 ? 1 : -1;
   s.health = state.rules.startHealth;
   s.invulnTicks = TUNING.respawnInvulnTicks;
+  s.action = 'respawn';
+  s.actionTick = 0;
+  s.actionTotal = TUNING.respawnHoverTicks;
   s.jumpsLeft = f.stats.maxJumps;
   s.lateJumpTicks = 0;
   s.dropTicks = 0;
@@ -1203,12 +1218,6 @@ function respawn(state, stage, s) {
   s.tapDir = 0;
   s.tapNeutralTicks = 0;
   s.ledgeGrab = null;
-  s.action = 'fall';
-  s.actionTick = 0;
-  s.actionTotal = 0;
-  s.actionStage = null;
-  s.move = null;
-  s.attackKind = null;
   s.onGround = false;
   s.groundId = null;
   emit(state, 'respawn', { slot: s.slot, x: s.x, y: s.y });

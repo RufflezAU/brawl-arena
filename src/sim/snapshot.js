@@ -65,6 +65,8 @@ function copyState(s) {
     phase: s.phase,
     countdown: s.countdown,
     countdownShown: s.countdownShown,
+    final2: s.final2,
+    final2Shown: s.final2Shown,
     winner: s.winner,
     draw: s.draw,
     nextId: s.nextId,
@@ -99,6 +101,8 @@ export function stateHash(state) {
   h.str(state.phase);
   h.num(state.countdown);
   h.num(state.countdownShown);
+  h.num(state.final2);
+  h.num(state.final2Shown);
   h.value(state.winner);
   h.bool(state.draw);
   h.num(state.nextId);

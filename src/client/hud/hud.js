@@ -579,6 +579,17 @@ export function createHud(root, ctx = {}) {
       }
       g.fillStyle = 'rgba(8,10,22,0.85)';
       for (let q = 1; q < 4; q++) g.fillRect(x + (bw * q) / 4 - 0.5, y + 18, 1, 4);
+      if (slot.isLocal && view.phase === 'fight' && view.tick < 300) {
+        const pulse = 0.5 + 0.5 * Math.sin(view.tick * 0.2);
+        g.save();
+        g.globalAlpha = 0.75 - pulse * 0.25;
+        g.strokeStyle = info.color;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(x + 9, y + 9, 14 + pulse * 5, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
       g.restore();
     }
   }
