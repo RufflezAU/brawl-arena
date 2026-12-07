@@ -264,6 +264,10 @@ function onlinePanel(app, data) {
     actions.push(el('span', { class: 'bui-note', text: 'The host picks the stage and starts the match.' }));
   }
   actions.push(button('Leave room', () => netCall(app, 'leaveRoom', [], 'leave'), { variant: 'danger', size: 's' }));
+  if (net.inRoom && net.url) {
+    out.push(el('div', { class: 'bui-note', text: `Share link: ${net.url}` }));
+    out.push(el('div', { class: 'bui-note', text: 'LAN: open this page via your LAN IP and share that link. External: run "cloudflared tunnel --url http://localhost:8787" and share the printed URL + ?room=CODE' }));
+  }
   out.push(el('div', { class: 'bui-row' }, actions));
   return out;
 }

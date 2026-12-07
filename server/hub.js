@@ -2,6 +2,7 @@
 // loop and the per-connection outbound queue with its explicit slow-client policy.
 
 import http from 'node:http';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -553,6 +554,15 @@ export function createRoomServer(opts = {}) {
     }
     if (url.pathname === '/stats') {
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(statsSnapshot()));
+      return;
+    }
+    if (url.pathname === '/ip') {
+      const nets = os.networkInterfaces();
+      const ips = [];
+      for (const name of Object.keys(nets)) for (const net of nets[name] || []) {
+        if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
+      }
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ lan: ips[0] || '127.0.0.1', all: ips }));
       return;
     }
     if (cfg.staticDir) {
