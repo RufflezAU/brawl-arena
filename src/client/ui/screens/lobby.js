@@ -38,6 +38,9 @@ export function createLobby(app) {
       const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
         variant: 'primary', size: 'xl', autofocus: true,
       });
+      const yoinkBtn = button('YOINK! MODE - TAIL TAG', () => app.go('fighter-select', { mode: 'yoink' }), {
+        variant: 'primary', size: 'l',
+      });
       const quickBtn = button(`QUICK FIGHT · ${lastFighter?.name || 'Blaze'} on ${lastStage?.name || 'Battle Plains'}`, quickFight, {
         size: 'l',
       });
