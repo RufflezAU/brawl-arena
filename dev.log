@@ -3,38 +3,10 @@
 > vite
 
 
-  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m297[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m334[22m[2m[0m ms[22m
 
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
 [2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
-[2m9:26:00 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43
-show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
-show@http://127.0.0.1:5173/src/client/ui/index.js:299:31
-createApp@http://127.0.0.1:5173/src/client/app/app.js:357:6
-
-[2m9:26:01 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43
-show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
-go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
-onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
-
-[2m9:26:02 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43
-show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
-go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
-onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
-
-[2m9:26:02 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43
-show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
-go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
-onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
-
-[2m9:26:59 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build ReferenceError: mode is not defined
-    at Object.build (http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43)
-    at show (http://127.0.0.1:5173/src/client/ui/index.js:108:23)
-    at Object.show (http://127.0.0.1:5173/src/client/ui/index.js:299:27)
-    at createApp (http://127.0.0.1:5173/src/client/app/app.js:357:6)
-[2m9:27:06 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build ReferenceError: mode is not defined
-    at Object.build (http://127.0.0.1:5173/src/client/ui/screens/lobby.js:50:43)
-    at show (http://127.0.0.1:5173/src/client/ui/index.js:108:23)
-    at go (http://127.0.0.1:5173/src/client/ui/index.js:143:12)
-    at HTMLButtonElement.onclick (http://127.0.0.1:5173/src/client/ui/index.js:115:107)
-[2m9:27:15 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/lobby.js[22m
+[2m9:29:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/mode-select.js[22m
+[2m9:29:05 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/index.js[22m
+[2m9:29:09 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/lobby.js[22m
