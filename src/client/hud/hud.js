@@ -571,7 +571,7 @@ export function createHud(root, ctx = {}) {
       g.fillStyle = UI.plateSoft;
       g.fill();
       drawMarker(g, x + 9, y + 9, 8, info.color, info.shape, info.label, { plate: false });
-      drawText(g, fitText(g, info.tag, 96, 11, 700), x + 21, y + 13, { size: 11, weight: 700, strokeWidth: 0 });
+      drawText(g, fitText(g, info.tag, 96, 11, 700), x + 21, y + 13, { size: 11, weight: 700, strokeWidth: 0, color: slot.isLocal ? '#ffe066' : UI.ink });
       // Mini health bar: length, quarter ticks and a hatch when low.
       const bw = totalW;
       g.fillStyle = 'rgba(255,255,255,0.18)';
@@ -635,6 +635,28 @@ export function createHud(root, ctx = {}) {
         g.restore();
       }
       for (let q = 1; q < 4; q++) g.fillRect(x + (bw * q) / 4 - 0.5, y + 18, 1, 4);
+      // Invulnerable blink ring after dropping from respawn.
+      if (slot.invuln && slot.action !== 'respawn') {
+        const ip = 0.5 + 0.5 * Math.sin(view.tick * 0.25 + (slot.slot || 0));
+        g.save();
+        g.globalAlpha = 0.45;
+        g.strokeStyle = info.color;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(x + 9, y + 9, 12 + ip * 4, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
+      // Flash the local player's tag plate at match start to draw the eye.
+      if (slot.isLocal && view.phase === 'fight' && view.tick < 300) {
+        g.save();
+        g.globalAlpha = 0.35 + 0.35 * Math.sin(view.tick * 0.35);
+        g.strokeStyle = info.color;
+        g.lineWidth = 2;
+        roundRect(g, x - 4, y - 4, totalW + 8, 28, 7);
+        g.stroke();
+        g.restore();
+      }
       if (slot.isLocal && view.phase === 'fight' && view.tick < 300) {
         const pulse = 0.5 + 0.5 * Math.sin(view.tick * 0.2);
         g.save();
