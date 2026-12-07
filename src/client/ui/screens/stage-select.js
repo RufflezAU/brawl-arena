@@ -15,7 +15,8 @@ export function createStageSelect(app) {
       const s = app.settings();
       const net = readNet(app.api, data);
       const inRoom = () => readNet(app.api, data).inRoom;
-      const mode = net.inRoom || data.mode === 'online' ? 'online' : 'offline';
+      const mode = (data.mode === 'yoink' || (net.inRoom && net.gameMode === 'yoink')) ? 'yoink' : (net.inRoom || data.mode === 'online' ? 'online' : 'offline');
+      const stageList = mode === 'yoink' ? STAGE_LIST.filter((st) => st.size === 'xl') : STAGE_LIST;
       const isHost = mode === 'offline' ? true : (net.inRoom ? net.isHost : data.isHost !== false);
       let selected = data.stageId || (net.inRoom && net.stageId) || s.last.stageId || defaultStageId();
       if (mode === 'yoink' && !stageList.find((st) => st.id === selected)) selected = stageList[0]?.id || selected;
@@ -24,7 +25,7 @@ export function createStageSelect(app) {
 
       const cards = new Map();
       const grid = el('div', { class: 'bui-cards bui-cards--stages' });
-      for (const st of STAGE_LIST) {
+      for (const st of stageList) {
         const card = button('', () => select(st.id), { disabled: !isHost, aria: st.name });
         card.className = `bui-card ${st.id === selected ? 'is-sel' : ''}`;
         card.dataset.stage = st.id;

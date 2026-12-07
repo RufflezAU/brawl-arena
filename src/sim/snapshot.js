@@ -112,6 +112,21 @@ export function stateHash(state) {
   h.bool(state.draw);
   h.num(state.nextId);
   h.num(state.itemTimer);
+  // Yoink! state is authoritative too: a tail pickup or a score tick that diverges
+  // between server and client must change the hash.
+  h.str(state.mode || 'classic');
+  h.num(state.yoinkTimer || 0);
+  h.num(state.yoinkScores ? state.yoinkScores.red : 0);
+  h.num(state.yoinkScores ? state.yoinkScores.blue : 0);
+  const tails = state.yoinkTails || [];
+  h.num(tails.length);
+  for (let i = 0; i < tails.length; i++) {
+    const t = tails[i];
+    h.num(t.id);
+    h.num(t.x);
+    h.num(t.y);
+    h.num(t.holder);
+  }
 
   h.num(state.slots.length);
   for (let i = 0; i < state.slots.length; i++) {

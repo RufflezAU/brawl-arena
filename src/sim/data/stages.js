@@ -209,6 +209,15 @@ export const STAGES = {
       { x: 1075, y: -760 },
       { x: 1145, y: -760 },
     ],
+    // Yoink! tail spots: resting just above a platform surface, spread from the
+    // centre out. Order matters: 1-tail games use the first, 2-tail games the
+    // first two, 4-tail games all four.
+    yoinkSpawns: [
+      { x: 900, y: -628 }, // p5, centre ledge
+      { x: 900, y: -138 }, // p13, low centre ledge (risky)
+      { x: 200, y: -748 }, // p1, left tower
+      { x: 1600, y: -748 }, // p2, right tower
+    ],
     // ref blast zone [-250,-350,2050,1350] = [left, top, right, bottom] with y down
     blast: { left: -250, right: 2050, top: 350, bottom: -1350 },
     // ref view [0,0,1800,1100]

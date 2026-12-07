@@ -5,7 +5,7 @@
 const RESULT_DELAY = 1.6; // seconds of presentation time between match_end and the results screen
 
 export function createPresentation({ mods, ctx, settings, render, scene, audio, hud, ui, stageData, slotInfos, localSlot }) {
-  const colors = slotInfos.map((_, i) => ctx.palette.players[i % ctx.palette.players.length]);
+  const colors = slotInfos.map((s, i) => (typeof s.color === 'number' ? s.color : ctx.palette.players[i % ctx.palette.players.length]));
   const tags = slotInfos.map((s, i) => s.tag || (s.kind === 'bot' ? 'CPU' + (i + 1) : 'YOU'));
   const stats = slotInfos.map(() => ({ kos: 0, damageDealt: 0, damageTaken: 0, eliminatedAt: -1 }));
 

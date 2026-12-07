@@ -252,7 +252,7 @@ export class Room {
       maxPlayers: this.cfg.maxPlayers,
       occupancy: this.#occupancy(),
       canStart: this.mode === LOBBY && this.#occupancy() >= 2,
-      rules: { stocks: this.cfg.stocks, startHealth: this.cfg.startHealth },
+      rules: { stocks: this.gameMode === 'yoink' ? 999 : this.cfg.stocks, startHealth: this.cfg.startHealth, mode: this.gameMode },
       rematchVotes: [...this.rematchVotes],
       result: m ? m.result : null,
       tick: m ? m.state.tick : 0,
@@ -311,6 +311,13 @@ export class Room {
           return { code: ERR.BAD_STAGE, message: `Unknown stage "${msg.stageId}".` };
         }
         this.stageId = msg.stageId;
+        this.broadcastRoomState();
+        return null;
+      }
+      case C2S.SET_MODE: {
+        if (this.mode !== LOBBY) return this.#wrongPhase();
+        if (player.id !== this.hostId) return { code: ERR.NOT_HOST, message: 'Only the host can change mode.' };
+        this.gameMode = msg.mode === 'yoink' ? 'yoink' : 'classic';
         this.broadcastRoomState();
         return null;
       }

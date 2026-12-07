@@ -251,7 +251,15 @@ function onlinePanel(app, data) {
   }));
   actions.push(button('Change fighter', () => app.go('fighter-select', { mode: 'online' })));
   if (net.isHost) {
-    actions.push(button('Choose stage', () => app.go('stage-select', { mode: 'online', isHost: true })));
+    const modeRow = el('div', { class: 'bui-row' }, el('span', { class: 'bui-note', text: 'Mode' }));
+    for (const m of ['classic', 'yoink']) {
+      const label = m === 'yoink' ? 'Yoink!' : 'Brawl';
+      const b = button(label, () => netCall(app, 'setMode', [m], 'setMode'), { size: 's' });
+      b.classList.toggle('is-on', (m === 'yoink') === (net.gameMode === 'yoink'));
+      modeRow.appendChild(b);
+    }
+    out.push(modeRow);
+    actions.push(button('Choose stage', () => app.go('stage-select', { mode: net.gameMode === 'yoink' ? 'yoink' : 'online', isHost: true })));
     actions.push(button('Start match', () => app.emit('start-match', {
       mode: 'online', stageId: net.stageId, code: net.code,
     }), { variant: 'primary', disabled: !net.allReady }));

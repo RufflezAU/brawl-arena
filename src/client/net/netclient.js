@@ -538,6 +538,10 @@ export function createNetClient(url, opts = {}) {
     return send({ t: C2S.SET_STAGE, stageId });
   }
 
+  function setMode(mode) {
+    return send({ t: C2S.SET_MODE, mode });
+  }
+
   function addBot(fighterId) {
     return send({ t: C2S.ADD_BOT, fighterId });
   }
@@ -630,11 +634,13 @@ export function createNetClient(url, opts = {}) {
           itemAmmo: auth.itemAmmo,
           invulnTicks: auth.invulnTicks,
           respawnTicks: auth.respawnTicks,
+          team: auth.team || null,
+          hasTail: (latest.s.yoinkTails || []).some((t) => t.holder === i),
           isLocal: true,
         };
       } else {
         const s = interpolateSlot(aSlots[i], bSlots ? bSlots[i] : null, alpha);
-        if (s) s.isLocal = false;
+        if (s) { s.isLocal = false; s.team = aSlots[i].team || null; s.hasTail = (latest.s.yoinkTails || []).some((t) => t.holder === aSlots[i].slot); }
         slots[i] = s;
       }
     }
@@ -643,6 +649,10 @@ export function createNetClient(url, opts = {}) {
       tick: renderTick,
       alpha,
       phase: latest.s.phase,
+      mode: latest.s.mode || 'classic',
+      yoinkTimer: latest.s.yoinkTimer,
+      yoinkScores: latest.s.yoinkScores,
+      yoinkTails: latest.s.yoinkTails,
       winner: latest.s.winner ?? null,
       slots,
       projectiles: interpolateList(a.s.projectiles, b ? b.s.projectiles : null, alpha),
@@ -782,6 +792,7 @@ export function createNetClient(url, opts = {}) {
     setReady,
     setFighter,
     setStage,
+    setMode,
     addBot,
     removeBot,
     startMatch,

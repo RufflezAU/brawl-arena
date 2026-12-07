@@ -31,7 +31,7 @@ export function createResults(app) {
         : spectating
           ? (leader ? `${leader.tag || `P${(leader.slot ?? 0) + 1}`} leads` : 'Match in progress')
           : winner
-            ? `${winner.tag || `P${(winner.slot ?? 0) + 1}`} wins`
+            ? (yoink ? `${data.winnerTeam || 'Team'} team wins` : `${winner.tag || `P${(winner.slot ?? 0) + 1}`} wins`)
             : 'Match over';
 
       const rows = ordered.map((s, i) => {
