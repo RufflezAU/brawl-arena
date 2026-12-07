@@ -18,6 +18,7 @@ export function createStageSelect(app) {
       const mode = net.inRoom || data.mode === 'online' ? 'online' : 'offline';
       const isHost = mode === 'offline' ? true : (net.inRoom ? net.isHost : data.isHost !== false);
       let selected = data.stageId || (net.inRoom && net.stageId) || s.last.stageId || defaultStageId();
+      if (mode === 'yoink' && !stageList.find((st) => st.id === selected)) selected = stageList[0]?.id || selected;
       let stocks = data.stocks ?? s.last.stocks ?? 3;
       if (!stageById(selected)) selected = defaultStageId();
 

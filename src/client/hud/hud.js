@@ -579,6 +579,26 @@ export function createHud(root, ctx = {}) {
       }
       g.fill();
       drawMarker(g, x + 9, y + 9, 8, info.color, info.shape, info.label, { plate: false });
+      if (slot.hasTail) {
+        // Tail hangs off the back and glows to stand out.
+        g.save();
+        g.globalAlpha = 0.85;
+        g.strokeStyle = '#ffd43b';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(x + 9, y + 9);
+        g.quadraticCurveTo(x - 6, y + 18, x - 12, y + 26);
+        g.stroke();
+        g.restore();
+        g.save();
+        g.globalAlpha = 0.25 + 0.15 * Math.sin(view.tick * 0.2);
+        g.strokeStyle = '#ffd43b';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(x + 9, y + 9, 16, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
       drawText(g, fitText(g, info.tag, 96, 11, 700), x + 21, y + 13, { size: 11, weight: 700, strokeWidth: 0, color: slot.isLocal ? '#ffe066' : UI.ink });
       // Mini health bar: length, quarter ticks and a hatch when low.
       const bw = totalW;
@@ -1138,6 +1158,17 @@ export function createHud(root, ctx = {}) {
 
     drawPractice(view, slots, rect, layout);
     drawWorldMarkers(view, slots, rect);
+    if (view && view.mode === 'yoink') {
+      const r = view.yoinkScores ? view.yoinkScores.red : 0;
+      const b = view.yoinkScores ? view.yoinkScores.blue : 0;
+      const t = Math.ceil((view.yoinkTimer || 0) / 60);
+      g.save();
+      g.font = 'bold 16px sans-serif';
+      g.fillStyle = '#ffffff';
+      g.textAlign = 'center';
+      g.fillText(`YOINK!  RED ${Math.floor(r)}/${500} - ${Math.floor(b)}/${500} BLUE   ${t}s`, vw / 2, 28);
+      g.restore();
+    }
     drawIndicators(view, slots, rect, avoid);
     drawPanels(view, slots, opts.hudScale);
     if (mini) drawMinimap(view, slots, stageData, rect, mini);
@@ -1307,4 +1338,20 @@ export function createHud(root, ctx = {}) {
 export { createInputHistory, resolveMove, stageOf };
 export { panelLayout, minimapRect, safeFrame, indicatorPos, bannerRect } from './layout.js';
 export { steadyRect, worldToScreen, screenToWorld } from './projection.js';
-export { PLAYER_COLORS, PLAYER_SHAPES } from './theme.js';
+export { PLAYER_COLORS, PLAYER_SHAPES } from './theme.js';    // Loose tails on the ground.
+    if (view && view.mode === 'yoink' && view.yoinkTails) {
+      for (const t of view.yoinkTails) {
+        if (t.holder !== -1) continue;
+        const c = worldToScreen(rect, num(t.x, 0), num(t.y, 0), vw, vh);
+        g.save();
+        g.fillStyle = '#ffd43b';
+        g.beginPath();
+        g.arc(c.sx, c.sy, 8, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.restore();
+      }
+    }
+

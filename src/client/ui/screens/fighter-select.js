@@ -12,7 +12,7 @@ import { netCall } from '../net.js';
 export function createFighterSelect(app) {
   return {
     build(data) {
-      const mode = data.mode === 'online' ? 'online' : 'offline';
+      const mode = data.mode === 'online' ? 'online' : (data.mode === 'yoink' ? 'yoink' : 'offline');
       const s = app.settings();
       const taken = data.taken || {};
       let selected = data.selected || s.last.fighterId || defaultFighterId();
@@ -127,7 +127,9 @@ export function createFighterSelect(app) {
 
       const lastStage = stageById(s.last.stageId || defaultStageId());
       const startNow = () => {
-        const cfg = buildMatchCfg({ fighterId: selected, stageId: lastStage?.id, botFighterIds: bots, stocks, botLevel: level });
+        const cfg = buildMatchCfg({ fighterId: selected, stageId: mode === 'yoink' ? 'bounce' : lastStage?.id, botFighterIds: bots, stocks, botLevel: level });
+        cfg.rules = cfg.rules || {};
+        cfg.rules.mode = mode === 'yoink' ? 'yoink' : 'classic';
         app.set({ last: { fighterId: selected, stageId: cfg.stageId, stocks, botLevel: level } });
         app.emit('start-match', cfg);
       };

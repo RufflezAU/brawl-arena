@@ -45,7 +45,16 @@ export function createOfflineMatch({ mods, ctx, settings, latch, audio, hud, ui,
       tag: s.kind === 'bot' ? 'CPU' + (i + 1) : (settings.profile && settings.profile.name) || 'YOU',
     }));
     pres = createPresentation({ mods, ctx, settings, render, scene, audio, hud, ui, stageData, slotInfos, localSlot });
-    vm.setMeta({ tags: pres.tags, colors: pres.colors, localSlot });
+    let colors = pres.colors;
+    if (cfg.rules && cfg.rules.mode === 'yoink') {
+      colors = state.slots.map((sl, i) => {
+        const isLocal = i === localSlot;
+        if (sl.team === 'red') return isLocal ? 0xff5a6e : 0xffa3ad;
+        return isLocal ? 0x4e8bff : 0xa3c9ff;
+      });
+      pres.colors = colors;
+    }
+    vm.setMeta({ tags: pres.tags, colors, localSlot });
     vm.reset();
     pres.onResults = () => { if (ui) ui.show('results', pres.results(state, { mode: 'offline' })); };
     over = false;

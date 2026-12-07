@@ -72,6 +72,7 @@ export function createMatch(cfg) {
     startHealth: cfg.rules && cfg.rules.startHealth !== undefined ? cfg.rules.startHealth : TUNING.startHealth,
   };
   const seed = (cfg.seed | 0) >>> 0;
+  const mode = (cfg.rules && cfg.rules.mode) || 'classic';
   const state = {
     tick: 0,
     seed,
@@ -83,6 +84,10 @@ export function createMatch(cfg) {
     countdownShown: 0,
     final2: -1,
     final2Shown: 0,
+    mode,
+    yoinkTimer: mode === 'yoink' ? 5400 : 0,
+    yoinkTails: [],
+    yoinkScores: { red: 0, blue: 0 },
     winner: null,
     draw: false,
     nextId: 1,
@@ -94,7 +99,19 @@ export function createMatch(cfg) {
     events: [],
   };
   const stage = STAGES[cfg.stageId];
-  for (let i = 0; i < slotCfg.length; i++) state.slots.push(createSlot(state, stage, i, slotCfg[i]));
+  for (let i = 0; i < slotCfg.length; i++) {
+    const slot = createSlot(state, stage, i, slotCfg[i]);
+    slot.team = mode === 'yoink' ? (i % 2 === 0 ? 'red' : 'blue') : null;
+    state.slots.push(slot);
+  }
+  if (mode === 'yoink') {
+    const n = slotCfg.length <= 3 ? 1 : slotCfg.length <= 5 ? 2 : 4;
+    const spawns = (stage.yoinkSpawns && stage.yoinkSpawns.length ? stage.yoinkSpawns : stage.spawns);
+    for (let t = 0; t < n; t++) {
+      const sp = spawns[t % spawns.length];
+      state.yoinkTails.push({ id: state.nextId++, x: sp.x, y: sp.y, holder: -1 });
+    }
+  }
   return state;
 }
 
@@ -185,6 +202,7 @@ export function step(state, inputs) {
   updateItems(state, stage);
   resolveBoundaries(state, stage);
   resolveStocks(state, stage);
+  if (live && state.phase === 'fight' && state.mode === 'yoink') updateYoink(state, stage);
   if (live && state.phase === 'fight') updateFinal2(state);
 }
 
@@ -195,9 +213,10 @@ export function step(state, inputs) {
 function updateSlot(state, stage, s, inp, live) {
   // Edges are read before anything can return early, so a press during hitstop or a respawn
   // is not silently dropped, and the held state is remembered for frames that omit edges.
+  const holdsTail = state.mode === 'yoink' && state.yoinkTails.some((t) => t.holder === s.slot);
   const jump = !!inp.jump;
-  const attack = !!inp.attack;
-  const special = !!inp.special;
+  const attack = !holdsTail && !!inp.attack;
+  const special = !holdsTail && !!inp.special;
   const jumpPressed = inp.jumpPressed === undefined ? (jump && !s.prevJump) : !!inp.jumpPressed;
   const attackPressed = inp.attackPressed === undefined ? (attack && !s.prevAttack) : !!inp.attackPressed;
   const specialPressed = inp.specialPressed === undefined ? (special && !s.prevSpecial) : !!inp.specialPressed;
@@ -1126,6 +1145,50 @@ function resolveBoundaries(state, stage) {
   }
 }
 
+function updateYoink(state, stage) {
+  if (state.yoinkTimer > 0) state.yoinkTimer -= 1;
+
+  // Pick up loose tails on contact.
+  for (const tail of state.yoinkTails) {
+    if (tail.holder !== -1) continue;
+    for (let i = 0; i < state.slots.length; i++) {
+      const sl = state.slots[i];
+      if (sl.eliminated || sl.respawnTicks > 0 || sl.koPending !== null) continue;
+      if (Math.hypot(sl.x - tail.x, (sl.y + 24) - tail.y) < 24) {
+        tail.holder = sl.slot;
+        break;
+      }
+    }
+  }
+
+  // Score: each held tail ticks for its team.
+  for (const tail of state.yoinkTails) {
+    if (tail.holder === -1) continue;
+    const sl = state.slots.find((x) => x.slot === tail.holder);
+    if (!sl || sl.eliminated) { tail.holder = -1; continue; }
+    const team = sl.team;
+    if (team === 'red') state.yoinkScores.red += 5 / 60;
+    else if (team === 'blue') state.yoinkScores.blue += 5 / 60;
+  }
+
+  // Move held tails to holders.
+  for (const tail of state.yoinkTails) {
+    if (tail.holder === -1) continue;
+    const sl = state.slots.find((x) => x.slot === tail.holder);
+    if (sl) { tail.x = sl.x; tail.y = sl.y + 10; }
+  }
+
+  const win = state.yoinkScores.red >= 500 || state.yoinkScores.blue >= 500 || state.yoinkTimer <= 0;
+  if (win) {
+    state.phase = 'over';
+    state.winner = state.yoinkScores.red >= state.yoinkScores.blue
+      ? (state.slots.find((x) => x.team === 'red')?.slot ?? null)
+      : (state.slots.find((x) => x.team === 'blue')?.slot ?? null);
+    state.draw = state.yoinkScores.red === state.yoinkScores.blue;
+    emit(state, 'match_end', { winner: state.winner, draw: state.draw });
+  }
+}
+
 function updateFinal2(state) {
   let alive = 0;
   for (let i = 0; i < state.slots.length; i++) if (!state.slots[i].eliminated) alive++;
@@ -1188,6 +1251,11 @@ function resolveStocks(state, stage) {
     if (s.koPending === null) continue;
     const cause = s.koPending;
     s.koPending = null;
+    if (state.mode === 'yoink') {
+      for (const t of state.yoinkTails) {
+        if (t.holder === s.slot) { t.holder = -1; t.x = s.x; t.y = s.y + 24; }
+      }
+    }
     s.stocks -= 1;
     const speed = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
     emit(state, 'ko', {

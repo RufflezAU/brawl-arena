@@ -11,7 +11,7 @@
 import { createHasher } from './hash.js';
 
 export const SLOT_KEYS = [
-  'slot', 'fighterId', 'kind', 'stocks', 'health', 'eliminated', 'spectator',
+  'slot', 'fighterId', 'kind', 'team', 'stocks', 'health', 'eliminated', 'spectator',
   'x', 'y', 'vx', 'vy', 'facing', 'onGround', 'groundId', 'jumpsLeft',
   'action', 'actionTick', 'actionTotal', 'actionStage', 'move', 'aim', 'attackKind',
   'attackId', 'attackHits', 'chargeTicks', 'charge01',
@@ -66,6 +66,10 @@ function copyState(s) {
     countdown: s.countdown,
     countdownShown: s.countdownShown,
     final2: s.final2,
+    mode: s.mode,
+    yoinkTimer: s.yoinkTimer,
+    yoinkScores: { red: s.yoinkScores.red, blue: s.yoinkScores.blue },
+
     final2Shown: s.final2Shown,
     winner: s.winner,
     draw: s.draw,
@@ -75,6 +79,7 @@ function copyState(s) {
     slots,
     projectiles,
     items,
+    yoinkTails: (s.yoinkTails || []).map((t) => ({ id: t.id, x: t.x, y: t.y, holder: t.holder })),
     events,
   };
 }
