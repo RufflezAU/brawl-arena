@@ -3,7 +3,6 @@
 
 import http from 'node:http';
 import os from 'node:os';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -548,16 +547,18 @@ export function createRoomServer(opts = {}) {
   }
 
   let tunnelUrl = null;
-  let tunnelProc = null;
-  function startTunnel() {
+  let tunnelPromise = null;
+  async function startTunnel() {
     if (tunnelUrl) return tunnelUrl;
-    if (tunnelProc) return null;
-    try { tunnelProc = spawn('cloudflared', ['tunnel', '--url', 'http://localhost:' + cfg.port], { stdio: ['ignore', 'pipe', 'pipe'] }); }
-    catch { tunnelProc = null; return null; }
-    const onChunk = (buf) => { const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if (m) tunnelUrl = m[0]; };
-    tunnelProc.stdout.on('data', onChunk);
-    tunnelProc.stderr.on('data', onChunk);
-    tunnelProc.on('exit', () => { tunnelProc = null; tunnelUrl = null; });
+    if (tunnelPromise) return null;
+    tunnelPromise = (async () => {
+      try {
+        const localtunnel = (await import('localtunnel')).default;
+        const tunnel = await localtunnel({ port: cfg.port });
+        tunnelUrl = tunnel.url;
+        tunnel.on('close', () => { tunnelUrl = null; tunnelPromise = null; });
+      } catch { tunnelUrl = null; tunnelPromise = null; }
+    })();
     return null;
   }
   function onRequest(req, res) {
@@ -581,6 +582,11 @@ export function createRoomServer(opts = {}) {
     }
     if (url.pathname === '/tunnel') {
       if (!tunnelUrl) startTunnel();
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: tunnelUrl, starting: !tunnelUrl }));
+      return;
+    }
+    if (url.pathname === '/tunnel') {
+      if (!tunnelUrl) { startTunnel(); }
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: tunnelUrl, starting: !tunnelUrl }));
       return;
     }
