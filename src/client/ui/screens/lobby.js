@@ -16,6 +16,7 @@ export function createLobby(app) {
   return {
     build(data) {
       const s = app.settings();
+      let mode = s.last.mode || 'offline';
       const lastFighter = fighterById(s.last.fighterId || defaultFighterId());
       const lastStage = stageById(s.last.stageId || defaultStageId());
       const offline = app.offline !== false;
@@ -51,7 +52,7 @@ export function createLobby(app) {
         modeBtns.push(b);
         modeRow.appendChild(b);
       }
-      const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
+      const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode }), {
         variant: 'primary', size: 'xl', autofocus: true,
       });
       const yoinkBtn = button('YOINK! MODE - TAIL TAG', () => app.go('fighter-select', { mode: 'yoink' }), {
