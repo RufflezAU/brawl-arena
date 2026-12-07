@@ -71,7 +71,7 @@ function emit(state, type, payload) {
 /**
  * cfg: { seed:int, stageId, rules:{ stocks, startHealth }, slots:[{ fighterId, kind }] }
  */
-export function createMatch(cfg) {
+export function createMatch(cfg) { console.log("CREATEMATCH", cfg.rules && cfg.rules.mode);
   if (!cfg || typeof cfg !== 'object') throw new Error('createMatch: cfg is required');
   requireStage(cfg.stageId);
   const slotCfg = cfg.slots;
