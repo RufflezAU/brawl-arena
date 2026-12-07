@@ -19,7 +19,7 @@
 //
 // Pure data: no functions, no imports, no randomness.
 
-export const STAGE_IDS = ['plains', 'towers', 'isles', 'citadel', 'neon', 'crystal', 'forge', 'bounce', 'skyarena'];
+export const STAGE_IDS = ['plains', 'towers', 'isles', 'citadel', 'neon', 'crystal', 'forge'];
 
 export const STAGES = {
   // ---- Battle Plains ---- ref 🌤 Battle Plains
@@ -423,47 +423,5 @@ export const STAGES = {
       hi: '#ffd07a',
       ledge: ['#6b4a3a', '#2e1c16'],
     },
-  },
-  // ---- Bounce Garden (XL, no fall-off) ----
-  bounce: {
-    id: 'bounce',
-    name: 'Bounce Garden',
-    glyph: '??',
-    size: 'xl',
-    platforms: [
-      { id: 'p0', x: 200, y: -520, w: 600, h: 120, oneWay: true, main: true },
-      { id: 'p1', x: 300, y: -320, w: 120, h: 14, oneWay: true, main: false, bounce: true },
-      { id: 'p2', x: 580, y: -320, w: 120, h: 14, oneWay: true, main: false, bounce: true },
-      { id: 'p3', x: 440, y: -220, w: 120, h: 14, oneWay: true, main: false },
-    ],
-    spawns: [
-      { x: 260, y: -40 }, { x: 320, y: -40 }, { x: 380, y: -40 }, { x: 440, y: -40 },
-      { x: 500, y: -40 }, { x: 560, y: -40 }, { x: 620, y: -40 }, { x: 680, y: -40 },
-    ],
-    yoinkSpawns: [ { x: 300, y: -280 }, { x: 580, y: -280 }, { x: 440, y: -180 } ],
-    blast: { left: -1000, right: 2000, top: 1000, bottom: -2000 },
-    view: { minX: 0, maxX: 960, minY: -540, maxY: 0, pad: { x: 0, y: 0 }, minZoom: 0.9, frame: { above: 80, below: 40 } },
-    theme: { backdrop: 'plains', refBackdropIndex: null, sky: ['#7cff6b','#dfffd8'], soil: ['#5a8a3a','#2f4a20'], top: '#7cff6b', hi: '#b8ff9f', ledge: ['#8a5a3a','#4a2f20'] },
-  },
-  // ---- Sky Arena (XL, no fall-off) ----
-  skyarena: {
-    id: 'skyarena',
-    name: 'Sky Arena',
-    glyph: '??',
-    size: 'xl',
-    platforms: [
-      { id: 'p0', x: 200, y: -520, w: 600, h: 120, oneWay: true, main: true },
-      { id: 'p1', x: 260, y: -360, w: 100, h: 14, oneWay: true, main: false, bounce: true },
-      { id: 'p2', x: 400, y: -300, w: 160, h: 14, oneWay: true, main: false },
-      { id: 'p3', x: 600, y: -360, w: 100, h: 14, oneWay: true, main: false, bounce: true },
-    ],
-    spawns: [
-      { x: 260, y: -40 }, { x: 320, y: -40 }, { x: 380, y: -40 }, { x: 440, y: -40 },
-      { x: 500, y: -40 }, { x: 560, y: -40 }, { x: 620, y: -40 }, { x: 680, y: -40 },
-    ],
-    yoinkSpawns: [ { x: 260, y: -320 }, { x: 600, y: -320 }, { x: 400, y: -260 } ],
-    blast: { left: -1000, right: 2000, top: 1000, bottom: -2000 },
-    view: { minX: 0, maxX: 960, minY: -540, maxY: 0, pad: { x: 0, y: 0 }, minZoom: 0.9, frame: { above: 80, below: 40 } },
-    theme: { backdrop: 'plains', refBackdropIndex: null, sky: ['#87ceeb','#e0f7ff'], soil: ['#6d6d8c','#34344d'], top: '#8d7bd6', hi: '#c3b8ff', ledge: ['#7d78a8','#4a4670'] },
   },
 };

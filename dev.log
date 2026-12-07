@@ -3,39 +3,53 @@
 > vite
 
 
-  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m260[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m280[22m[2m[0m ms[22m
 
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
 [2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
-[2m9:14:05 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
-[2m9:14:05 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
-[2m9:14:05 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+[2m9:15:08 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
 showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
 createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
 
-[2m9:14:12 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
-[2m9:14:12 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
-[2m9:14:12 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+[2m9:15:24 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
 showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
 createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
 
-[2m9:14:27 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
-[2m9:14:27 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
-[2m9:14:27 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+[2m9:15:34 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
 showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
 createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
 
-[2m9:14:32 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/hud/hud.js[22m
-[2m9:14:32 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
-showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js?t=1796638472114:183:23
-createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796638472114:355:3
+[2m9:15:57 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] handler for "start-match" failed buildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+createPresentation@http://127.0.0.1:5173/src/client/app/presentation.js:16:22
+build@http://127.0.0.1:5173/src/client/app/match.js:47:12
+startOffline@http://127.0.0.1:5173/src/client/app/app.js:192:13
+createApp/<@http://127.0.0.1:5173/src/client/app/app.js:283:17
+emit@http://127.0.0.1:5173/src/client/ui/index.js:77:11
+startOffline@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:90:13
+createStageSelect/build/primaryBtn<@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:47:43
+onclick@http://127.0.0.1:5173/src/client/ui/dom.js:52:14
 
-[2m9:14:44 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
-showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js?t=1796638472114:183:23
-createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796638472114:355:3
+[2m9:16:03 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] handler for "start-match" failed buildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+createPresentation@http://127.0.0.1:5173/src/client/app/presentation.js:16:22
+build@http://127.0.0.1:5173/src/client/app/match.js:47:12
+startOffline@http://127.0.0.1:5173/src/client/app/app.js:192:13
+createApp/<@http://127.0.0.1:5173/src/client/app/app.js:283:17
+emit@http://127.0.0.1:5173/src/client/ui/index.js:77:11
+startOffline@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:90:13
+createStageSelect/build/primaryBtn<@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:47:43
+onclick@http://127.0.0.1:5173/src/client/ui/dom.js:52:14
 
-[2m9:14:45 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/hud/hud.js[22m
-[2m9:14:45 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
-showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js?t=1796638485332:183:23
-createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796638485332:355:3
+[2m9:16:06 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] handler for "start-match" failed buildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+createPresentation@http://127.0.0.1:5173/src/client/app/presentation.js:16:22
+build@http://127.0.0.1:5173/src/client/app/match.js:47:12
+startOffline@http://127.0.0.1:5173/src/client/app/app.js:192:13
+createApp/<@http://127.0.0.1:5173/src/client/app/app.js:283:17
+emit@http://127.0.0.1:5173/src/client/ui/index.js:77:11
+startOffline@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:90:13
+createStageSelect/build/primaryBtn<@http://127.0.0.1:5173/src/client/ui/screens/stage-select.js:47:43
+onclick@http://127.0.0.1:5173/src/client/ui/dom.js:52:14
 
+[2m9:20:25 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/sim/data/stages.js[22m
+[2m9:20:30 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/render/stages/index.js[22m
+[2m9:20:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/stage-select.js[22m
+[2m9:20:39 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/fighter-select.js[22m
