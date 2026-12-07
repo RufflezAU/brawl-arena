@@ -609,6 +609,15 @@ export function createHud(root, ctx = {}) {
         g.fillText(Math.ceil(remain / 60) + 's', x + 9, y - 20);
         g.restore();
       }
+      // Recovery hint: show JUMP when an air jump is still available.
+      if (slot.isLocal && !slot.onGround && (slot.jumpsLeft || 0) > 0) {
+        g.save();
+        g.font = 'bold 10px sans-serif';
+        g.fillStyle = '#ffe066';
+        g.textAlign = 'center';
+        g.fillText('JUMP', x + 9, y - 26);
+        g.restore();
+      }
       // Persistent self-indicator arrow above the local fighter.
       if (slot.isLocal) {
         g.save();

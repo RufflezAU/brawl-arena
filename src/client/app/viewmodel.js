@@ -70,6 +70,7 @@ export function createViewModel() {
         vy: s.vy,
         facing: s.facing,
         onGround: s.onGround,
+        jumpsLeft: s.jumpsLeft,
         action: s.action,
         actionTick: s.actionTick,
         actionTotal: s.actionTotal,
