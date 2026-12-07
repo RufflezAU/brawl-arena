@@ -599,6 +599,16 @@ export function createHud(root, ctx = {}) {
         g.strokeRect(feet.sx - 26, feet.sy - 6, 52, 8);
         g.restore();
       }
+      // Respawn timer above a hovering fighter.
+      if (slot.action === 'respawn' && (slot.actionTotal || 0) > 0) {
+        const remain = Math.max(0, (slot.actionTotal || 0) - (slot.actionTick || 0));
+        g.save();
+        g.font = 'bold 11px sans-serif';
+        g.fillStyle = '#ffffff';
+        g.textAlign = 'center';
+        g.fillText(Math.ceil(remain / 60) + 's', x + 9, y - 20);
+        g.restore();
+      }
       // Persistent self-indicator arrow above the local fighter.
       if (slot.isLocal) {
         g.save();
