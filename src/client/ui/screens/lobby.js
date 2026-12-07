@@ -52,11 +52,8 @@ export function createLobby(app) {
         modeBtns.push(b);
         modeRow.appendChild(b);
       }
-      const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('mode-select', { mode }), {
+      const practiceBtn = button('PLAY PRACTICE · 3 CPU OPPONENTS', () => app.go('fighter-select', { mode: 'offline' }), {
         variant: 'primary', size: 'xl', autofocus: true,
-      });
-      const yoinkBtn = button('YOINK! MODE - TAIL TAG', () => app.go('fighter-select', { mode: 'yoink' }), {
-        variant: 'primary', size: 'l',
       });
       const quickBtn = button(`QUICK FIGHT · ${lastFighter?.name || 'Blaze'} on ${lastStage?.name || 'Battle Plains'}`, quickFight, {
         size: 'l',
@@ -118,7 +115,7 @@ export function createLobby(app) {
       return {
         el: panel,
         primary: () => {
-          if (!inRoom()) app.go('mode-select', { mode: 'offline' });
+          if (!inRoom()) app.go('fighter-select', { mode: 'offline' });
         },
         back: () => false,
         dispose() {
