@@ -106,12 +106,12 @@ export const ITEMS = {
     size: 12, // TUNED: the reference draws the bomb as a 10 px radius circle
     weight: 0.18, // ref step(): `r < .64 ? 'bomb'` -> 0.64 - 0.46
     uses: 1,
-    fuseTicks: 90, // ref: `t: 90`
+    fuseTicks: 60, // TUNED: shorter fuse for fast-paced play
     radius: 95, // ref: `Math.hypot(...) < 95` around the target's hurtbox centre
     damage: 12, // ref: `hit(v, 12, ...)`
     kb: 1.3, // ref: `hit(v, 12, ..., 1.3)`
-    throwSpeedX: 6, // ref: `vx: f.face * 6 + f.vx * .3`
-    throwSpeedY: 4, // ref: `vy: -4` with y down
+    throwSpeedX: 5, // TUNED: slightly shorter throw for control
+    throwSpeedY: 5, // TUNED: a touch more airtime to place it
     inheritVx: 0.3,
     offsetY: 30, // ref: `y: f.y - 30`
     cooldown: 20, // ref: `f.cd = 20`

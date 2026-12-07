@@ -114,7 +114,8 @@ export function createProps({ tintOverride = null } = {}) {
       const rate = armed ? 5 + (1 - left) * 22 : 4;
       // The tip only blinks on a live (armed, thrown) bomb; a resting bomb sits still.
       const blink = armed && Math.floor(clock * rate) % 2 === 0;
-      rect(alphaLayer, x, y, 24 * k, 24 * k, 0, c(armed && blink ? 0xe33a3a : 0x2b2d42), 1, SHAPE.HARD);
+      rect(alphaLayer, x, y, 26 * k, 26 * k, 0, c(armed && blink ? 0xe33a3a : 0x1a1a1a), 1, SHAPE.HARD);
+      rect(alphaLayer, x, y - 2 * k, 16 * k, 6 * k, 0, c(0xff3b3b), 0.9, SHAPE.HARD);
       rect(alphaLayer, x - 4 * k, y + 5 * k, 8 * k, 8 * k, 0, c(0xffffff), 0.4, SHAPE.HARD);
       // fuse runs up and to the right from the top of the ball
       const fx0 = x + 5 * k;
