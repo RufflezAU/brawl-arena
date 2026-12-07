@@ -568,7 +568,15 @@ export function createHud(root, ctx = {}) {
       placed.push({ x, y, w: totalW });
       g.save();
       roundRect(g, x - 3, y - 3, totalW + 6, 26, 6);
-      g.fillStyle = UI.plateSoft;
+      if (slot.isLocal) {
+        const grad = g.createLinearGradient(x - 3, y - 3, x - 3 + totalW + 6, y - 3 + 26);
+        const t = 0.5 + 0.5 * Math.sin(view.tick * 0.09);
+        grad.addColorStop(0, `rgba(255, 224, 102, ${0.16 + 0.12 * t})`);
+        grad.addColorStop(1, `rgba(255, 224, 102, ${0.05 + 0.08 * (1 - t)})`);
+        g.fillStyle = grad;
+      } else {
+        g.fillStyle = UI.plateSoft;
+      }
       g.fill();
       drawMarker(g, x + 9, y + 9, 8, info.color, info.shape, info.label, { plate: false });
       drawText(g, fitText(g, info.tag, 96, 11, 700), x + 21, y + 13, { size: 11, weight: 700, strokeWidth: 0, color: slot.isLocal ? '#ffe066' : UI.ink });
