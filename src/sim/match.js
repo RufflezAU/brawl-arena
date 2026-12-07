@@ -908,6 +908,17 @@ function updateItems(state, stage) {
         it.vy = 0;
         it.vx *= def.groundFriction;
       }
+      // Explode on impact with an enemy fighter for fast-paced play.
+      let impacted = false;
+      for (let j = 0; j < slots.length; j++) {
+        const t = slots[j];
+        if (t.eliminated || t.slot === it.owner) continue;
+        const tb = FIGHTERS[t.fighterId].body;
+        const dx = t.x + tb.cx - it.x;
+        const dy = t.y + tb.cy - it.y;
+        if (Math.hypot(dx, dy) < 30) { impacted = true; break; }
+      }
+      if (impacted) { explode(state, it); continue; }
       it.fuseTicks -= 1;
       if (it.fuseTicks > 0) list[w++] = it;
       else explode(state, it);
