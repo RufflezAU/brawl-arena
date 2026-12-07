@@ -1,0 +1,34 @@
+
+> brawl-arena-online@1.0.0 dev
+> vite
+
+
+  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m268[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m9:13:13 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
+[2m9:13:13 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
+[2m9:13:13 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
+createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
+
+[2m9:13:19 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
+[2m9:13:19 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
+[2m9:13:19 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
+createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
+
+[2m9:13:21 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
+[2m9:13:21 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
+[2m9:13:21 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js:25:21
+showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js:183:23
+createApp@http://127.0.0.1:5173/src/client/app/app.js:355:3
+
+[2m9:13:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/render/stages/index.js[22m
+[2m9:13:36 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/index.js failed to import (view is not defined)
+[2m9:13:36 pm[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22m[shell] hud: ../hud/hud.js failed to import (view is not defined)
+[2m9:13:36 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mbuildStage@http://127.0.0.1:5173/src/client/render/stages/index.js?t=1796638416266:25:21
+showLobbyBackdrop@http://127.0.0.1:5173/src/client/app/app.js?t=1796638416266:183:23
+createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796638416266:355:3
+
