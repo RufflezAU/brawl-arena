@@ -222,6 +222,14 @@ function onlinePanel(app, data) {
       button('Copy link', () => copyText(url), { size: 's' }),
     ));
   }
+  if (net.inRoom && net.code) {
+    const ipNote = el('div', { class: 'bui-note', text: 'LAN IP: loading...' });
+    out.push(ipNote);
+    fetch('/ip').then((r) => r.json()).then((d) => {
+      if (d && d.lan) ipNote.textContent = `LAN IP: ${d.lan}  ->  http://${d.lan}:5173?room=${net.code}`;
+    }).catch(() => { ipNote.textContent = 'LAN IP: unavailable'; });
+    out.push(el('div', { class: 'bui-note', text: 'External: run "cloudflared tunnel --url http://localhost:8787" and share the printed URL + ?room=CODE' }));
+  }
 
   const rows = net.players.map((p) => el('tr', { class: p.isLocal ? 'is-local' : '' },
     el('td', null,
@@ -256,15 +264,6 @@ function onlinePanel(app, data) {
     actions.push(el('span', { class: 'bui-note', text: 'The host picks the stage and starts the match.' }));
   }
   actions.push(button('Leave room', () => netCall(app, 'leaveRoom', [], 'leave'), { variant: 'danger', size: 's' }));
-  if (net.inRoom && net.url) {
-    out.push(el('div', { class: 'bui-note', text: `Share link: ${net.url}` }));
-    const ipNote = el('div', { class: 'bui-note', text: 'LAN IP: loading...' });
-    out.push(ipNote);
-    fetch('/ip').then((r) => r.json()).then((d) => {
-      if (d && d.lan) ipNote.textContent = `LAN IP: ${d.lan}  ->  http://${d.lan}:5173?room=${net.code}`;
-    }).catch(() => { ipNote.textContent = 'LAN IP: unavailable'; });
-    out.push(el('div', { class: 'bui-note', text: 'External: run "cloudflared tunnel --url http://localhost:8787" and share the printed URL + ?room=CODE' }));
-  }
   out.push(el('div', { class: 'bui-row' }, actions));
   return out;
 }
