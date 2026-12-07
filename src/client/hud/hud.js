@@ -707,6 +707,23 @@ export function createHud(root, ctx = {}) {
       }
       g.restore();
     }
+    // Loose tails on the ground.
+    if (view && view.mode === 'yoink' && view.yoinkTails) {
+      for (const t of view.yoinkTails) {
+        if (t.holder !== -1) continue;
+        const c = worldToScreen(rect, num(t.x, 0), num(t.y, 0), vw, vh);
+        g.save();
+        g.fillStyle = '#ffd43b';
+        g.beginPath();
+        g.arc(c.sx, c.sy, 8, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.restore();
+      }
+    }
+
   }
 
   function drawIndicators(view, slots, rect, avoid) {
@@ -1338,20 +1355,4 @@ export function createHud(root, ctx = {}) {
 export { createInputHistory, resolveMove, stageOf };
 export { panelLayout, minimapRect, safeFrame, indicatorPos, bannerRect } from './layout.js';
 export { steadyRect, worldToScreen, screenToWorld } from './projection.js';
-export { PLAYER_COLORS, PLAYER_SHAPES } from './theme.js';    // Loose tails on the ground.
-    if (view && view.mode === 'yoink' && view.yoinkTails) {
-      for (const t of view.yoinkTails) {
-        if (t.holder !== -1) continue;
-        const c = worldToScreen(rect, num(t.x, 0), num(t.y, 0), vw, vh);
-        g.save();
-        g.fillStyle = '#ffd43b';
-        g.beginPath();
-        g.arc(c.sx, c.sy, 8, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = '#ffffff';
-        g.lineWidth = 1.5;
-        g.stroke();
-        g.restore();
-      }
-    }
-
+export { PLAYER_COLORS, PLAYER_SHAPES } from './theme.js';
