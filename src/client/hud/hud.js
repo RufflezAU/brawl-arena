@@ -532,7 +532,18 @@ export function createHud(root, ctx = {}) {
     const placed = [];
     for (let i = 0; i < slots.length; i++) {
       const slot = slots[i];
-      if (!slot || slot.eliminated || num(slot.stocks, 0) <= 0) continue;
+      if (!slot) continue;
+      if (slot.eliminated || num(slot.stocks, 0) <= 0) {
+        const info = slotInfo(slot, i);
+        const head = headAnchor(view, slot, info.fighter, rect);
+        g.save();
+        g.font = 'bold 12px sans-serif';
+        g.fillStyle = 'rgba(255,255,255,0.75)';
+        g.textAlign = 'center';
+        g.fillText('OUT', head.sx, head.sy - 10);
+        g.restore();
+        continue;
+      }
       const info = slotInfo(slot, i);
       const head = headAnchor(view, slot, info.fighter, rect);
       if (head.sx < -60 || head.sx > vw + 60 || head.sy < -40 || head.sy > vh + 40) continue;
@@ -575,6 +586,44 @@ export function createHud(root, ctx = {}) {
         }
       }
       g.fillStyle = 'rgba(8,10,22,0.85)';
+      // Respawn platform: a fading slab under a hovering (shielded) fighter.
+      if (slot.action === 'respawn' && (slot.actionTotal || 0) > 0) {
+        const feet = worldToScreen(rect, num(slot.x, 0), num(slot.y, 0), vw, vh);
+        const remain = (slot.actionTotal - (slot.actionTick || 0)) / Math.max(1, slot.actionTotal || 1);
+        g.save();
+        g.globalAlpha = 0.35 + 0.45 * remain;
+        g.fillStyle = 'rgba(180,200,255,0.5)';
+        g.fillRect(feet.sx - 26, feet.sy - 6, 52, 8);
+        g.strokeStyle = 'rgba(255,255,255,0.8)';
+        g.lineWidth = 1;
+        g.strokeRect(feet.sx - 26, feet.sy - 6, 52, 8);
+        g.restore();
+      }
+      // Persistent self-indicator arrow above the local fighter.
+      if (slot.isLocal) {
+        g.save();
+        g.fillStyle = info.color;
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(x + 9, y - 6);
+        g.lineTo(x + 4, y - 14);
+        g.lineTo(x + 14, y - 14);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+      // Input-buffer cue: show queued jump/attack near the feet.
+      if (slot.isLocal && ((slot.jumpBufferTicks || 0) > 0 || (slot.attackBufferTicks || 0) > 0)) {
+        const feet = worldToScreen(rect, num(slot.x, 0), num(slot.y, 0), vw, vh);
+        g.save();
+        g.font = 'bold 10px sans-serif';
+        g.fillStyle = '#ffffff';
+        g.textAlign = 'center';
+        g.fillText((slot.jumpBufferTicks || 0) > 0 ? 'J' : 'A', feet.sx, feet.sy - 12);
+        g.restore();
+      }
       for (let q = 1; q < 4; q++) g.fillRect(x + (bw * q) / 4 - 0.5, y + 18, 1, 4);
       if (slot.isLocal && view.phase === 'fight' && view.tick < 300) {
         const pulse = 0.5 + 0.5 * Math.sin(view.tick * 0.2);
