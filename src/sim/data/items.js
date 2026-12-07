@@ -27,19 +27,6 @@ export const ITEMS = {
     pickupWhileHolding: true,
   },
 
-  // Shield: a consumable that grants overheal, drawn as grey health above the bar. Caps at 4 stacks (100 extra).
-  shield: {
-    id: 'shield',
-    name: 'Shield',
-    glyph: '??',
-    kind: 'consumable',
-    size: 14,
-    weight: 0.14,
-    overheal: 25,
-    uses: 1,
-    pickupWhileHolding: true,
-  },
-
   // ref upd(): bat swing is `f.bat = 1`, `f.use = 6`, `f.cd = 22`
   bat: {
     id: 'bat',
@@ -159,12 +146,11 @@ export const ITEM_SPAWN = {
   maxOnFieldXl: 6,
   // ref step(): `r < .28 ? 'heal' : r < .46 ? 'bat' : r < .64 ? 'bomb' : r < .82 ? 'hammer' : 'gun'`
   weights: [
-    { kind: 'heal', chance: 0.22 },
-    { kind: 'bat', chance: 0.16 },
-    { kind: 'bomb', chance: 0.16 },
-    { kind: 'hammer', chance: 0.16 },
-    { kind: 'blaster', chance: 0.16 },
-    { kind: 'shield', chance: 0.14 },
+    { kind: 'heal', chance: 0.28 },
+    { kind: 'bat', chance: 0.18 },
+    { kind: 'bomb', chance: 0.18 },
+    { kind: 'hammer', chance: 0.18 },
+    { kind: 'blaster', chance: 0.18 },
   ],
   // ref step(): `x: pp[0] + 20 + Math.random() * (pp[2] - 40)` over a random platform, and
   // `y: Math.max(S.bz[1] + 40, pp[1] - 300)` -> 300 above it, clamped under the top blast line.

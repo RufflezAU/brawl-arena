@@ -652,17 +652,6 @@ export function createHud(root, ctx = {}) {
         g.restore();
       }
       for (let q = 1; q < 4; q++) g.fillRect(x + (bw * q) / 4 - 0.5, y + 18, 1, 4);
-      // Overheal (shield) stacks as grey pips above the mini health bar.
-      const _base = startHealth(view);
-      const _over = Math.max(0, num(slot.health, _base) - _base);
-      const _stacks = Math.min(4, Math.ceil(_over / 25));
-      if (_stacks > 0) {
-        const pipW = Math.max(3, Math.floor(bw / 8));
-        for (let k = 0; k < _stacks; k++) {
-          g.fillStyle = 'rgba(180,180,200,0.85)';
-          g.fillRect(x + k * (pipW + 2), y + 12, pipW, 4);
-        }
-      }
       // Invulnerable blink ring after dropping from respawn.
       if (slot.invuln && slot.action !== 'respawn') {
         const ip = 0.5 + 0.5 * Math.sin(view.tick * 0.25 + (slot.slot || 0));
