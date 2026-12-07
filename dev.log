@@ -3,18 +3,104 @@
 > vite
 
 
-  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m284[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v8.4.1[39m  [2mready in [0m[1m306[22m[2m[0m ms[22m
 
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
 [2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
-[2m9:23:54 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/lobby.js[22m
-[2m9:23:55 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js?t=1796639034132:47:43
-show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639034132:108:23
-show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639034132:299:31
-createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796639034132:357:6
+[2m9:24:23 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js:357:6
 
-[2m9:23:55 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js?t=1796639034132:47:43
-show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639034132:108:23
-show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639034132:299:31
-createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796639034132:357:6
+[2m9:24:23 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js:357:6
+
+[2m9:24:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:36 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js:357:6
+
+[2m9:24:37 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:38 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:38 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:38 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:47 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js:357:6
+
+[2m9:24:49 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:50 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:50 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:50 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:24:50 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js:108:23
+go@http://127.0.0.1:5173/src/client/ui/index.js:143:12
+onclick@http://127.0.0.1:5173/src/client/ui/index.js:115:109
+
+[2m9:25:10 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/lobby.js[22m
+[2m9:25:11 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js?t=1796639110592:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639110592:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639110592:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796639110592:357:6
+
+[2m9:25:12 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js?t=1796639110592:47:43
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639110592:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639110592:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796639110592:357:6
+
+[2m9:25:24 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/client/ui/screens/lobby.js[22m
+[2m9:25:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[ui] screen "lobby" failed to build build@http://127.0.0.1:5173/src/client/ui/screens/lobby.js?t=1796639124152:50:43
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639124152:108:23
+show@http://127.0.0.1:5173/src/client/ui/index.js?t=1796639124152:299:31
+createApp@http://127.0.0.1:5173/src/client/app/app.js?t=1796639124152:357:6
 

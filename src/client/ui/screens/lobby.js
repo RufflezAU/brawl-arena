@@ -28,7 +28,10 @@ export function createLobby(app) {
           stocks: s.last.stocks,
           botLevel: s.last.botLevel,
         });
-        app.set({ last: { fighterId: cfg.fighterId, stageId: cfg.stageId } });
+        cfg.rules = cfg.rules || {};
+        cfg.rules.mode = mode === 'yoink' ? 'yoink' : 'classic';
+        if (mode === 'yoink') cfg.stageId = 'citadel';
+        app.set({ last: { fighterId: cfg.fighterId, stageId: cfg.stageId, mode } });
         app.emit('start-match', cfg);
       };
 
