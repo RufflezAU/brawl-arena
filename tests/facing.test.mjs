@@ -15,7 +15,7 @@ function arena() {
     seed: 1, stageId: 'plains', rules: { stocks: 3, startHealth: 100 },
     slots: [{ fighterId: 'blaze', kind: 'human' }, { fighterId: 'bruno', kind: 'human' }],
   });
-  for (let i = 0; i < 120; i++) step(state, [NO_INPUT, NO_INPUT]);
+  for (let i = 0; i < 180; i++) step(state, [NO_INPUT, NO_INPUT]);
   return state;
 }
 
@@ -59,3 +59,4 @@ test('a left-facing fighter is mirrored exactly once and the fitted scale is pre
     assert.ok(Math.abs(rig.root.scale.y - fitted) < 1e-9, 'root scale.y stays the fitted scale');
   }
 });
+

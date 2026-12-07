@@ -339,10 +339,9 @@ export function createHud(root, ctx = {}) {
         announce('FINAL 2!', { kind: 'system', sub: '60s sudden death timer', ttl: 2.0 });
         break;
       case 'final2_countdown':
-        if (event.n != null) {
-          if (event.n <= 30) {
-            announce(String(event.n), { kind: 'system', ttl: 0.9 });
-            if (event.n > 0 && typeof document !== 'undefined') {
+        if (event.n != null && event.n > 0) {
+          announce(String(event.n), { kind: 'system', ttl: 0.9 });
+          if (event.n <= 30 && typeof document !== 'undefined') {
               let f = host.querySelector('.bui-final2-flash');
               if (!f) {
                 f = document.createElement('div');
@@ -361,9 +360,7 @@ export function createHud(root, ctx = {}) {
               // fade out over the second
               setTimeout(() => { f.style.transition = 'opacity 850ms ease-out'; f.style.opacity = '0'; }, 30);
             }
-          } else if (event.n % 10 === 0) {
-            announce(String(event.n), { kind: 'system', ttl: 0.9 });
-          }
+
         }
         break;
       default:
