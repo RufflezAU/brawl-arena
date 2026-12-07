@@ -22,6 +22,7 @@ const ITEM_TINT = {
   hammer: 0x8d99ae,
   blaster: 0x4e8bff,
   bomb: 0x2b2d42,
+  boombox: 0x3a86ff,
   shield: 0x9aa0a6,
 };
 
@@ -70,7 +71,7 @@ export function createProps({ tintOverride = null } = {}) {
     // column) is read from velocity but never applied to a resting item.
     const armed = it.state === 'fuse';
     const resting = it.state === 'rest';
-    const falling = !armed && !resting && Math.abs(it.vy || 0) > 0.6;
+    const falling = !armed && !resting;
     const x = it.x;
     const y = it.y + (armed ? 0 : (vis - 1) * s * 0.5);
 
@@ -117,6 +118,13 @@ export function createProps({ tintOverride = null } = {}) {
       // Sight.
       rect(alphaLayer, x + 4 * k, y + 7 * k, 6 * k, 3 * k, 0, c(0x7df9ff), 0.8);
 
+    } else if (kind === 'boombox') {
+      // Boom box: a speaker cabinet with a grille.
+      rect(alphaLayer, x, y, 26 * k, 20 * k, 0, c(0x2b2d42), 1, SHAPE.HARD);
+      rect(alphaLayer, x, y - 2 * k, 22 * k, 4 * k, 0, c(0x1a1c26), 1, SHAPE.HARD);
+      rect(alphaLayer, x - 6 * k, y + 2 * k, 8 * k, 8 * k, 0, c(0x8d99ae), 1, SHAPE.HARD);
+      rect(alphaLayer, x + 6 * k, y + 2 * k, 8 * k, 8 * k, 0, c(0x8d99ae), 1, SHAPE.HARD);
+      rect(alphaLayer, x, y + 8 * k, 18 * k, 3 * k, 0, c(0x3a86ff), 0.8, SHAPE.HARD);
     } else {
       // Bomb: the fuse is the readable part. Its length follows the remaining fuse and the
       // tip blinks faster as it runs down, so a player can time the blast off the icon.

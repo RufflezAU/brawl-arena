@@ -485,6 +485,10 @@ function releaseSpecial(state, s, f) {
 function startAttack(state, s, f, aimUp, aimDown) {
   const aim = aimUp ? 'u' : aimDown ? 'd' : 'f';
   const moveId = aim === 'u' ? 'up' : aim === 'd' ? 'down' : 'forward';
+  if (s.heldItem === 'boombox') {
+    boomboxBlast(state, s);
+    return;
+  }
   if (s.heldItem === 'bomb') {
     throwBomb(state, s);
     return;
@@ -675,6 +679,15 @@ function moveBody(stage, s, f, dir, fastFall, swingLock, chargeScale) {
 
 /** Apply the result of `moveBody` to the grounded state. Returns true on a walk-off. */
 function settleGround(state, stage, s, st, landed, wasGround, jumped) {
+  if (landed !== null && landed.bounce) {
+    s.onGround = false;
+    s.groundId = null;
+    s.vy = TUNING.bounceVel;
+    s.jumpsLeft = st.maxJumps;
+    s.lateJumpTicks = 0;
+    emit(state, 'bounce', { slot: s.slot, x: s.x, y: s.y });
+    return false;
+  }
   if (landed !== null) {
     s.onGround = true;
     s.groundId = landed.id;
@@ -909,14 +922,17 @@ function updateItems(state, stage) {
         it.vx *= def.groundFriction;
       }
       // Explode on impact with an enemy fighter for fast-paced play.
+      const moving = Math.abs(it.vx || 0) + Math.abs(it.vy || 0) > 0.5;
       let impacted = false;
-      for (let j = 0; j < slots.length; j++) {
-        const t = slots[j];
-        if (t.eliminated || t.slot === it.owner) continue;
-        const tb = FIGHTERS[t.fighterId].body;
-        const dx = t.x + tb.cx - it.x;
-        const dy = t.y + tb.cy - it.y;
-        if (Math.hypot(dx, dy) < 30) { impacted = true; break; }
+      if (moving) {
+        for (let j = 0; j < slots.length; j++) {
+          const t = slots[j];
+          if (t.eliminated || t.slot === it.owner) continue;
+          const tb = FIGHTERS[t.fighterId].body;
+          const dx = t.x + tb.cx - it.x;
+          const dy = t.y + tb.cy - it.y;
+          if (Math.hypot(dx, dy) < 30) { impacted = true; break; }
+        }
       }
       if (impacted) { explode(state, it); continue; }
       it.fuseTicks -= 1;
@@ -1024,6 +1040,42 @@ function pickup(state, s, it, def) {
   s.heldItem = it.kind;
   s.itemAmmo = itemUses(it.kind);
   emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: 0, ammo: s.itemAmmo });
+}
+
+function boomboxBlast(state, s) {
+  const b = ITEMS.boombox;
+  const cx = s.x;
+  const cy = s.y + 24;
+  for (let i = 0; i < state.slots.length; i++) {
+    const t = state.slots[i];
+    if (t.slot === s.slot || t.eliminated || t.respawnTicks > 0 || t.koPending !== null) continue;
+    const tb = FIGHTERS[t.fighterId].body;
+    const dx = t.x + tb.cx - cx;
+    const dy = t.y + tb.cy - cy;
+    if (Math.hypot(dx, dy) > b.radius) continue;
+    hit.attacker = s.slot;
+    hit.damage = b.damage;
+    hit.baseKb = TUNING.kbBase;
+    hit.kbScale = TUNING.kbPctScale;
+    hit.hitstun = 1.2;
+    hit.hitstunMax = 30;
+    hit.hitstop = 4;
+    hit.hitstopBonus = 0;
+    hit.kbMult = b.kb;
+    hit.heavy = true;
+    hit.angle = 60;
+    hit.dirX = dx === 0 && dy === 0 ? 0 : dx / Math.max(1, Math.hypot(dx, dy));
+    hit.dirY = dy === 0 ? 1 : dy / Math.max(1, Math.hypot(dx, dy));
+    hit.source = 'explosion';
+    hit.x = t.x + tb.cx;
+    hit.y = t.y + tb.cy;
+    applyHit(state, t);
+  }
+  emit(state, 'item_use', { slot: s.slot, kind: 'boombox' });
+  emit(state, 'explosion', { itemId: -1, owner: s.slot, x: cx, y: cy, radius: b.radius });
+  s.heldItem = null;
+  s.itemAmmo = 0;
+  emit(state, 'item_break', { slot: s.slot, kind: 'boombox', reason: 'used' });
 }
 
 function explode(state, bomb) {
