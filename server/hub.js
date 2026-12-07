@@ -3,6 +3,7 @@
 
 import http from 'node:http';
 import os from 'node:os';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -546,6 +547,19 @@ export function createRoomServer(opts = {}) {
     });
   }
 
+  let tunnelUrl = null;
+  let tunnelProc = null;
+  function startTunnel() {
+    if (tunnelUrl) return tunnelUrl;
+    if (tunnelProc) return null;
+    try { tunnelProc = spawn('cloudflared', ['tunnel', '--url', 'http://localhost:' + cfg.port], { stdio: ['ignore', 'pipe', 'pipe'] }); }
+    catch { tunnelProc = null; return null; }
+    const onChunk = (buf) => { const m = String(buf).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if (m) tunnelUrl = m[0]; };
+    tunnelProc.stdout.on('data', onChunk);
+    tunnelProc.stderr.on('data', onChunk);
+    tunnelProc.on('exit', () => { tunnelProc = null; tunnelUrl = null; });
+    return null;
+  }
   function onRequest(req, res) {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/health') {
@@ -563,6 +577,11 @@ export function createRoomServer(opts = {}) {
         if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
       }
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ lan: ips[0] || '127.0.0.1', all: ips }));
+      return;
+    }
+    if (url.pathname === '/tunnel') {
+      if (!tunnelUrl) startTunnel();
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: tunnelUrl, starting: !tunnelUrl }));
       return;
     }
     if (cfg.staticDir) {

@@ -228,7 +228,23 @@ function onlinePanel(app, data) {
     fetch('/ip').then((r) => r.json()).then((d) => {
       if (d && d.lan) ipNote.textContent = `LAN IP: ${d.lan}  ->  http://${d.lan}:5173?room=${net.code}`;
     }).catch(() => { ipNote.textContent = 'LAN IP: unavailable'; });
-    out.push(el('div', { class: 'bui-note', text: 'External: run "cloudflared tunnel --url http://localhost:8787" and share the printed URL + ?room=CODE' }));
+    const tunnelNote = el('div', { class: 'bui-note', text: 'External: starting tunnel...' });
+    out.push(tunnelNote);
+    const pollTunnel = () => {
+      fetch('/tunnel').then((r) => r.json()).then((d) => {
+        if (d && d.url) {
+          tunnelNote.textContent = '';
+          const row = el('div', { class: 'bui-row' },
+            el('span', { class: 'bui-link bui-grow', text: d.url + '?room=' + net.code }),
+            button('Copy link', () => copyText(d.url + '?room=' + net.code), { size: 's' }),
+          );
+          tunnelNote.appendChild(row);
+        } else {
+          setTimeout(pollTunnel, 1000);
+        }
+      }).catch(() => { tunnelNote.textContent = 'External: run "cloudflared tunnel --url http://localhost:8787" manually'; });
+    };
+    pollTunnel();
   }
 
   const rows = net.players.map((p) => el('tr', { class: p.isLocal ? 'is-local' : '' },
