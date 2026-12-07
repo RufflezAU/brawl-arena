@@ -355,6 +355,11 @@ export async function createApp(dom) {
   showLobbyBackdrop();
   assets.warm(scene.scene, scene.camera);
   ui.show('lobby');
+  try {
+    const params = new URLSearchParams(location.search);
+    const code = params.get('room');
+    if (code && net && typeof net.joinRoom === 'function') net.joinRoom(code);
+  } catch { /* ignore */ }
   loop.start();
   progress('Ready', 1);
   if (bootEl) bootEl.dataset.state = 'ready';
