@@ -22,6 +22,7 @@ const ITEM_TINT = {
   hammer: 0x8d99ae,
   blaster: 0x4e8bff,
   bomb: 0x2b2d42,
+  shield: 0x9aa0a6,
 };
 
 const BOMB_FUSE = (ITEMS.bomb && ITEMS.bomb.fuseTicks) || 90;
@@ -75,11 +76,11 @@ export function createProps({ tintOverride = null } = {}) {
 
     if (falling) {
       // The reference's drop column, so a spawning item can be found before it lands.
-      rect(alphaLayer, x, y + 150, 8, 300, 0, c(0xffffff), 0.18);
+      rect(alphaLayer, x, y + 150, 8, 300, 0, c(ITEM_TINT[kind] || 0xffffff), 0.32);
     }
 
     // Soft halo so the pickup reads against any backdrop.
-    addLayer.immediate(x, y, s * 3.2, s * 3.2, 0, c(ITEM_TINT[kind] || 0xffffff)[0], col[1], col[2], 0.32, SHAPE.SOFT);
+    addLayer.immediate(x, y, s * 3.2, s * 3.2, 0, c(ITEM_TINT[kind] || 0xffffff)[0], col[1], col[2], 0.12, SHAPE.SOFT);
 
     if (kind === 'heal') {
       // A plus, not a disc with a plus inside: the cross has to be the silhouette.
@@ -104,7 +105,12 @@ export function createProps({ tintOverride = null } = {}) {
       rect(alphaLayer, x + 15 * k, y + 3 * k, 18 * k, 6 * k, 0, c(0x7df9ff), 1);
       rect(alphaLayer, x - 4 * k, y - 9 * k, 8 * k, 12 * k, 0, c(0x1a1c26), 1);
       rect(alphaLayer, x - 15 * k, y + 1 * k, 8 * k, 7 * k, 0, c(0x1a1c26), 1);
-      addLayer.immediate(x + 22 * k, y + 3 * k, 10 * k, 10 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.7, SHAPE.SOFT);
+      addLayer.immediate(x + 22 * k, y + 3 * k, 10 * k, 10 * k, 0, c(0x7df9ff)[0], col[1], col[2], 0.3, SHAPE.SOFT);
+    } else if (kind === 'shield') {
+      // Shield: a small buckler with a grey overheal tint.
+      rect(alphaLayer, x, y, 20 * k, 24 * k, 0, c(0x9aa0a6), 1, SHAPE.HARD);
+      rect(alphaLayer, x, y - 2 * k, 12 * k, 4 * k, 0, c(0xffffff), 0.5, SHAPE.HARD);
+      rect(alphaLayer, x, y + 4 * k, 6 * k, 10 * k, 0, c(0xffffff), 0.35, SHAPE.HARD);
     } else {
       // Bomb: the fuse is the readable part. Its length follows the remaining fuse and the
       // tip blinks faster as it runs down, so a player can time the blast off the icon.

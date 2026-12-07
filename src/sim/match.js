@@ -1002,6 +1002,14 @@ function pickup(state, s, it, def) {
     emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: s.health - before, ammo: 0 });
     return;
   }
+  if (it.kind === 'shield') {
+    const before = s.health;
+    s.health += def.overheal;
+    const cap = state.rules.startHealth + 4 * def.overheal;
+    if (s.health > cap) s.health = cap;
+    emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: s.health - before, ammo: 0 });
+    return;
+  }
   s.heldItem = it.kind;
   s.itemAmmo = itemUses(it.kind);
   emit(state, 'pickup', { slot: s.slot, itemId: it.id, kind: it.kind, amount: 0, ammo: s.itemAmmo });
