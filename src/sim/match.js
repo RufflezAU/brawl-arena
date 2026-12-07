@@ -231,7 +231,7 @@ function updateSlot(state, stage, s, inp, live) {
   const jump = !!inp.jump;
   const attack = !holdsTail && !!inp.attack;
   const special = !holdsTail && !!inp.special;
-  if (holdsTail) { inp.attack = false; inp.special = false; inp.attackPressed = false; inp.specialPressed = false; s.attackBufferTicks = 0; s.specialCooldownTicks = 0; }
+  if (holdsTail) { s.attackBufferTicks = 0; s.specialCooldownTicks = 0; }
   const jumpPressed = inp.jumpPressed === undefined ? (jump && !s.prevJump) : !!inp.jumpPressed;
   const attackPressed = (inp.attackPressed === undefined ? (attack && !s.prevAttack) : !!inp.attackPressed) && !holdsTail;
   const specialPressed = (inp.specialPressed === undefined ? (special && !s.prevSpecial) : !!inp.specialPressed) && !holdsTail;
