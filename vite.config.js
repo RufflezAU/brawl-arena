@@ -12,6 +12,7 @@ export default defineConfig({
     proxy: {
       '/room': { target: serverTarget, ws: true, changeOrigin: true },
       '/ip': { target: serverTarget, changeOrigin: true },
+      '/tunnel': { target: serverTarget, changeOrigin: true },
       '/health': { target: serverTarget, changeOrigin: true },
     },
   },
